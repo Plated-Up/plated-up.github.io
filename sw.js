@@ -1,10 +1,10 @@
 // Keeps Plated Up working with no signal. The page is fetched fresh when online, so updates arrive by themselves.
-const CACHE = 'plate-up-v3';
+const CACHE = 'plate-up-v4';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
 async function page(req) {
   const cache = await caches.open(CACHE);
   const saved = await cache.match('./');
-  const fresh = fetch(req).then(r => { if (r.ok) cache.put('./', r.clone()); return r; });
+  const fresh = fetch(req.url, { cache: 'no-store' }).then(r => { if (r.ok) cache.put('./', r.clone()); return r; });
   if (!saved) return fresh;
   const slow = new Promise(r => setTimeout(r, 3000, saved));
   return Promise.race([fresh.then(r => r.ok ? r : saved).catch(() => saved), slow]);
@@ -35,6 +35,7 @@ async function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
+  if (request.url.includes('?build=')) return;
   if (request.mode === 'navigate') e.respondWith(page(request));
   else if (FONTS.test(request.url) || request.url.startsWith(self.registration.scope)) e.respondWith(cacheFirst(request));
 });
