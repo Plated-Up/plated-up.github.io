@@ -41,7 +41,7 @@ section{padding-block:26px 4px}section>.row:first-child,section>h2{margin-bottom
 .hero .bar{background:color-mix(in srgb,var(--on) 25%,transparent);margin:12px 0 6px}.hero .bar i{background:var(--on)}
 .hero .go{background:var(--on);color:var(--c);filter:none;margin-top:16px;font-size:18px;min-height:52px;padding-inline:24px}
 .hero .go.dk{color:#fff}@media(max-width:759px){.hero .go{padding-inline:14px;font-size:17px;white-space:nowrap}}@media(max-width:359px){.hero .go{padding-inline:9px;font-size:15px}}
-.top{background:var(--c);color:var(--on);position:sticky;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px)}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}button,.btn,nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}.top .w{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
+.top{background:var(--hb,var(--c));color:var(--on);position:sticky;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px)}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}button,.btn,nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}.top .w{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
 .top b{font:700 22px "Barlow Condensed",sans-serif}.top button{background:none;color:inherit;padding:8px}
 .bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:var(--bb,var(--b,var(--c)));transition:width .9s cubic-bezier(.2,.8,.2,1)}
 svg{display:block;width:100%}svg text{font-family:"Barlow Condensed",sans-serif;font-weight:700}
@@ -859,7 +859,7 @@ const rtOf=id=>STARTERS.find(r=>r.id===id)||{id,...lists.routines.get(id)};
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-28.8';let upT=0;
+const BUILD='2026-12-28.9';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
