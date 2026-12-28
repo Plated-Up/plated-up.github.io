@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Plated Up">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png">
 <link crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,11 +36,11 @@ section{padding-block:26px 4px}section>.row:first-child,section>h2{margin-bottom
 .hero{background:var(--hb,var(--c));color:var(--on);overflow:hidden}
 .hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding-block:22px;min-height:min(46vh,420px)}
 .hero h1{font-size:clamp(40px,11vw,104px);line-height:.9}
-.hero .pl{justify-self:end;width:min(52vw,440px);margin-right:-7vw}
-@media(min-width:760px){.hero .pl{margin-right:0;width:min(40vw,400px)}}
+.hero .pl{justify-self:end;width:min(40vw,400px)}
+@media(max-width:759px){.hero .w{grid-template-columns:minmax(0,1fr) 43vw;min-height:0}.hero h1{font-size:clamp(32px,10vw,60px);overflow-wrap:break-word}.hero .pl{width:100%}}
 .hero .bar{background:color-mix(in srgb,var(--on) 25%,transparent);margin:12px 0 6px}.hero .bar i{background:var(--on)}
 .hero .go{background:var(--on);color:var(--c);filter:none;margin-top:16px;font-size:18px;min-height:52px;padding-inline:24px}
-.hero .go.dk{color:#fff}
+.hero .go.dk{color:#fff}@media(max-width:759px){.hero .go{padding-inline:14px;font-size:17px;white-space:nowrap}}@media(max-width:359px){.hero .go{padding-inline:9px;font-size:15px}}
 .top{background:var(--c);color:var(--on);position:sticky;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px)}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}button,.btn,nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}.top .w{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
 .top b{font:700 22px "Barlow Condensed",sans-serif}.top button{background:none;color:inherit;padding:8px}
 .bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:var(--bb,var(--b,var(--c)));transition:width .9s cubic-bezier(.2,.8,.2,1)}
@@ -649,7 +649,7 @@ lifts(){const all=exs().filter(e=>!e.hidden||C.E[e.id]).filter(e=>(!S.grp||e.g==
   return`<div class="w"><section><div class="row sp"><h1>Lifts</h1><button data-a="newex">New exercise</button></div>${filt('q')}<div id="res">${a.length?`<div class="cols">${a.map(e=>liftRow(e)).join('')}</div>`:''}${b.length?`<h3 style="margin:24px 0 6px">Not trained yet</h3><div class="cols">${b.slice(0,S.lim).map(e=>liftRow(e)).join('')}</div>${b.length>S.lim?`<button data-a="morelifts" style="margin-top:12px">Show all ${b.length}</button>`:''}`:''}${all.length?'':'<p>No exercise matches. Add it with New exercise.</p>'}</div></section></div>`},
 lift(){const e=ex(S.lift),q=C.E[e.id],l=lvOf(e.id),t=tier(l.L),u=unit();
   const unitTxt={w:`1 rep at ${nf(conv(e.ref,'lb',u),1)} ${u} earns 10 XP. Heavier earns more, lighter earns less.`,b:`Each rep earns ${e.ref} XP, plus 1% for every pound you add.`,a:`Each rep earns ${e.ref} XP with no help, and less the more the machine or band helps you.`,c:`30 seconds at ${nf(conv(e.ref,'lb',u),1)} ${u} earns 60 XP. Heavier or longer earns more.`,s:`Each second earns ${e.ref} XP.`,m:`Each minute earns ${e.ref} XP.`}[e.k];
-  return`<div class="hero" style="--c:${t.c};--on:${t.on};--hb:${heroBg(t)}"><div class="w"><div><button data-a="tab" data-v="lifts" style="background:none;padding:0">Back to lifts</button><h1 style="font-size:clamp(34px,7vw,64px)">${esc(e.n)}</h1><div class="bar"><i style="width:${l.p}%"></i></div><p>${esc(t.n)}, level ${l.L}. ${nf(l.of-l.in)} XP to level ${l.L+1}</p></div><div class="pl">${plate(l.L,{big:1,p:l.p})}</div></div></div><div class="w">
+  return`<div class="hero" style="--c:${t.c};--on:${t.on};--hb:${heroBg(t)}"><div class="w"><div><button data-a="tab" data-v="lifts" style="background:none;padding:0">Back to lifts</button><h1 style="font-size:clamp(26px,7vw,64px)">${esc(e.n)}</h1><div class="bar"><i style="width:${l.p}%"></i></div><p>${esc(t.n)}, level ${l.L}. ${nf(l.of-l.in)} XP to level ${l.L+1}</p></div><div class="pl">${plate(l.L,{big:1,p:l.p})}</div></div></div><div class="w">
   <section><h2>How it looks</h2>${duo(e)}<p class="mute" style="margin-top:8px">The main muscles worked are in red.</p></section>
   ${q?`<section><div class="stats">${q.top?`<div><div class="num">${setText(e,q.top.s,q.top.u,u)}</div>best set</div>`:''}${e.k==='w'?`<div><div class="num">${nf(u==='kg'?q.best/KG:q.best)} ${u}</div>estimated 1-rep max</div>`:''}<div><div class="num">${nf(q.r)}</div>total ${{s:'seconds',c:'seconds',m:'minutes'}[e.k]||'reps'}</div>${q.v?`<div><div class="num">${vol(q.v)}</div>total lifted</div>`:''}</div></section>
   ${q.log.filter(x=>x.b).length>1?`<section><h2>${{w:`Estimated 1-rep max (${u})`,b:'Best set (reps, adjusted for added weight)',a:'Best set (reps, adjusted for help)',c:'Best set (seconds, adjusted for weight)',s:'Longest set (seconds)',m:'Longest session (minutes)'}[e.k]}</h2><div class="chart" id="chart"></div></section>`:''}

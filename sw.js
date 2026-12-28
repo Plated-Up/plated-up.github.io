@@ -1,5 +1,5 @@
 // Keeps Plated Up working with no signal. The page is fetched fresh when online, so updates arrive by themselves.
-const CACHE = 'plate-up-v2';
+const CACHE = 'plate-up-v3';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
