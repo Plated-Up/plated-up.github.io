@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plate Up</title>
+<title>Plated Up</title>
 <meta name="description" content="Workout tracker with levels, tiers and rewards.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#19191b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plate Up">
+<meta name="apple-mobile-web-app-title" content="Plated Up">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -80,7 +80,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 </style>
 </head>
 <body>
-<header class="top"><div class="w"><b>Plate Up</b><span class="row"><button data-a="settings" id="b-set">Settings</button></span></div></header>
+<header class="top"><div class="w"><b>Plated Up</b><span class="row"><button data-a="settings" id="b-set">Settings</button></span></div></header>
 <div id="note" hidden><div class="w"></div></div>
 <main id="main"><div class="w"><section><h2>Loading your lifts</h2></section></div></main>
 <nav aria-label="Main"><div id="nav"></div></nav>
@@ -156,7 +156,7 @@ async function flush(){if(flushing||!db||!me)return;flushing=true;
 addEventListener('online',flush);
 const say=t=>{note=t;$('#note').hidden=!t;$('#note div').textContent=t};
 const INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad/.test(navigator.userAgent);
-const appNote=()=>{if(!INSTALLED&&IOS)return say('Install first: tap the Share button, then Add to Home Screen, and open Plate Up from its icon. Workouts logged here in the browser stay in the browser.');
+const appNote=()=>{if(!INSTALLED&&IOS)return say('Install first: tap the Share button, then Add to Home Screen, and open Plated Up from its icon. Workouts logged here in the browser stay in the browser.');
   const n=lists.workouts.size-(LS.get('pu-backup')?.n||0);say(n>=10?`${n} workouts are only on this phone. Tap Settings, then Save a backup.`:'')};
 async function connect(){
   const cl=window.claude;if(!cl?.use){loaded=true;navigator.storage?.persist?.().catch(()=>{});appNote();render();return}
@@ -239,7 +239,7 @@ function plate(L,o={}){const t=tier(L),i='p'+pid++,big=o.big,hub=big?37:50,f=o.f
   ${big?`<circle cx="100" cy="100" r="105" fill="none" stroke="${t.on}" stroke-opacity=".25" stroke-width="6"/><circle cx="100" cy="100" r="105" fill="none" stroke="${t.on}" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(.01,o.p||0)} 100" transform="rotate(-90 100 100)"/>`:''}
   <circle cx="100" cy="100" r="97" fill="${t.g?`hsl(${t.h} 48% ${t.g==='diamond'?46:24}%)`:t.c}"/><circle cx="100" cy="100" r="97" fill="url(#${i}g)"/><circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
   ${t.g?`${deco}<circle cx="100" cy="100" r="80" fill="hsl(${t.h} 55% 8%)"/><circle cx="100" cy="100" r="80" fill="none" stroke="url(#${i}s)" stroke-width="2"/>${GEMS[t.g](t.h,i)}<text x="100" y="${100+fs*.35}" font-size="${fs}" text-anchor="middle" fill="${t.g==='diamond'?'#0d2c3d':'#fff'}" stroke="${t.g==='diamond'?'#fff':`hsl(${t.h} 80% 9%)`}" stroke-width="${big?6:9}" stroke-linejoin="round" paint-order="stroke">${o.t??s}</text></svg>`:`<circle cx="100" cy="100" r="80" fill="#000" fill-opacity=".2"/><circle cx="101" cy="102" r="78" fill="${t.c}"/>${deco}
-  ${big?`<g fill="${t.on}" font-size="19" letter-spacing="2" text-anchor="middle"><text><textPath href="#${i}a" startOffset="50%">${esc(t.n.toUpperCase())}</textPath></text><text font-size="15"><textPath href="#${i}b" startOffset="50%">PLATE UP</textPath></text></g>`:''}
+  ${big?`<g fill="${t.on}" font-size="19" letter-spacing="2" text-anchor="middle"><text><textPath href="#${i}a" startOffset="50%">${esc(t.n.toUpperCase())}</textPath></text><text font-size="15"><textPath href="#${i}b" startOffset="50%">PLATED UP</textPath></text></g>`:''}
   <circle cx="101" cy="103" r="${hub+4}" fill="#000" fill-opacity=".3"/><circle cx="100" cy="100" r="${hub}" fill="url(#${i}s)" stroke="#0004"/><text x="100" y="${100+fs*.35}" font-size="${fs}" text-anchor="middle" fill="#19191b">${o.t??s}</text></svg>`}`}
 const bar=(l,t)=>`<div class="bar" style="${barSt(t)}"><i style="width:${l.p}%"></i></div>`;
 const liftRow=(e,a='lift')=>{const l=lvOf(e.id),t=tier(l.L);return`<button class="lift" data-a="${a}" data-v="${esc(e.id)}">${pic(e,64)}<span><span class="row"><b>${esc(e.n)}</b><small class="mute">${C.E[e.id]?esc(t.n):esc(e.g)}</small></span>${bar(l,t)}<small class="mute">${nf(l.in)} / ${nf(l.of)} XP</small></span>${plate(l.L)}</button>`};
@@ -782,7 +782,7 @@ async shsend(){if(!SH.blob)return toast('The picture is still being made. Try ag
   return sendFile(new File([SH.blob],'workout-'+new Date(lists.workouts.get(SH.id).start).toLocaleDateString('en-CA')+'.jpg',{type:'image/jpeg'}),tip);
 },
 async shcopy(){const tip=$('#sh-tip');if(!SH.blob)return;const png=loadImg(SH.url).then(i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return new Promise(r=>c.toBlob(r,'image/png'))});try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);tip.textContent='Copied. Paste it into a message.'}catch{tip.textContent='Copying did not work. Use Send or save instead.'}},
-async backup(){const n=lists.workouts.size,f=new File([JSON.stringify({app:'plate-up',v:1,saved:Date.now(),items:Object.values(OB).filter(e=>e.d&&e.c!=='draft')})],'plate-up-backup-'+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});if(await sendFile(f)){LS.set('pu-backup',{t:Date.now(),n});appNote();const l=$('#bk-last');if(l)l.textContent='Last backup: '+day(Date.now())}},
+async backup(){const n=lists.workouts.size,f=new File([JSON.stringify({app:'plate-up',v:1,saved:Date.now(),items:Object.values(OB).filter(e=>e.d&&e.c!=='draft')})],'plated-up-backup-'+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});if(await sendFile(f)){LS.set('pu-backup',{t:Date.now(),n});appNote();const l=$('#bk-last');if(l)l.textContent='Last backup: '+day(Date.now())}},
 async dorestore(){const L=A.pending||[];A.pending=null;L.forEach(e=>OB[e.c+'/'+e.id]=e);if(!LS.set('pu-out',OB))return toast('This phone does not have room for that backup.');COLS.forEach(overlay);C=compute();close();go('home');toast('Backup restored: '+pl(L.filter(e=>e.c==='workouts').length,'workout'))},
 look(v){const e=ex(v);sheet(`<div class="stack"><h2>${esc(e.n)}</h2>${duo(e)}<p class="mute">The main muscles worked are in red.</p><button class="pri" data-a="close">Close</button></div>`)},
 rtadd(v){S.rt.items.push({x:v,sets:3});const y=$("#rq").getBoundingClientRect().top;render();scrollBy(0,$("#rq").getBoundingClientRect().top-y);toast(ex(v).n+" added")},
@@ -823,7 +823,7 @@ document.addEventListener('input',e=>{const t=e.target,id=t.id;
   else if(id==='rt-name')S.rt.n=t.value
   else if(id==='q'){S.q=t.value;S.lim=40;const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}
   else if(id==='rq'){S.rq=t.value;$('#rres').innerHTML=rtFind()}
-  else if(id==='bk-file'){const f=t.files[0];t.value='';f?.text().then(x=>{const b=JSON.parse(x),ok=e=>e&&COLS.includes(e.c)&&e.c!=='draft'&&typeof e.id==='string'&&e.d&&typeof e.d==='object'&&(e.c!=='workouts'||e.d.start>0&&e.d.end>0&&Array.isArray(e.d.items)&&e.d.items.every(i=>typeof i.x==='string'&&Array.isArray(i.sets)))&&(e.c!=='routines'||Array.isArray(e.d.items));if(b.app!=='plate-up'||!Array.isArray(b.items)||!b.items.every(ok))throw 0;A.pending=b.items.map(({c,id,d})=>({c,id,d}));ask('Restore this backup?',`It has ${pl(b.items.filter(e=>e.c==='workouts').length,'workout')}, saved ${day(b.saved)}. Anything already in the app stays, and matching items are replaced by the backup.`,'Restore','dorestore')}).catch(()=>toast('That file is not a Plate Up backup.'))}
+  else if(id==='bk-file'){const f=t.files[0];t.value='';f?.text().then(x=>{const b=JSON.parse(x),ok=e=>e&&COLS.includes(e.c)&&e.c!=='draft'&&typeof e.id==='string'&&e.d&&typeof e.d==='object'&&(e.c!=='workouts'||e.d.start>0&&e.d.end>0&&Array.isArray(e.d.items)&&e.d.items.every(i=>typeof i.x==='string'&&Array.isArray(i.sets)))&&(e.c!=='routines'||Array.isArray(e.d.items));if(b.app!=='plate-up'||!Array.isArray(b.items)||!b.items.every(ok))throw 0;A.pending=b.items.map(({c,id,d})=>({c,id,d}));ask('Restore this backup?',`It has ${pl(b.items.filter(e=>e.c==='workouts').length,'workout')}, saved ${day(b.saved)}. Anything already in the app stays, and matching items are replaced by the backup.`,'Restore','dorestore')}).catch(()=>toast('That file is not a Plated Up backup.'))}
   else if(id==='sh-cap'){SH.cap=t.value;clearTimeout(SH.t);SH.t=setTimeout(drawShare,250)}
   else if(id==='sh-cam'||id==='sh-pick'){takePhoto(t.files[0]);t.value=''}
   else if(id==='pq'){S.q=t.value;S.lim=40;$('#pres').innerHTML=pickList()}
