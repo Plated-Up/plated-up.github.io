@@ -54,9 +54,9 @@ svg{display:block;width:100%}svg text{font-family:"Barlow Condensed",sans-serif;
 .lift b{font-weight:600;font-size:17px}.lift .bar{height:7px;margin-top:5px}.lift .row{gap:8px;justify-content:space-between}
 .cols{columns:2 340px;column-gap:36px}.cols>*{break-inside:avoid}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav button{background:none;border-radius:0;padding:8px 0 7px;font-size:13px;color:var(--mute);min-height:60px}nav svg{width:26px;height:26px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-current]{color:var(--ink)}nav [aria-current] svg{stroke-width:3}
+nav button{position:relative}#fdot{position:absolute;top:7px;left:calc(50% + 11px);width:11px;height:11px;border-radius:50%;background:#ff4d6a;border:2px solid var(--bg)}@media(max-width:374px){nav button{font-size:12px}}.frc{display:flex;gap:14px;align-items:center;text-align:start;font-weight:400;width:100%}.frc>span:last-child{flex:1}.frc .fp{width:84px;flex:none}.frc span>span,.frc small{display:block}.frc .fn{font:700 23px "Barlow Condensed",sans-serif}nav [aria-current]{color:var(--ink)}nav [aria-current] svg{stroke-width:3}
 .ex{padding-block:18px;border-bottom:1px solid var(--line)}
 .set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;padding:4px 0}.set.one{grid-template-columns:44px minmax(0,1fr) minmax(0,1.6fr) 48px}
 .set.hd{font-size:14px;color:var(--mute);padding-bottom:0}.set input{text-align:center;font-weight:600;padding-inline:4px}.set button{padding:0}
@@ -151,7 +151,7 @@ const COLS=['workouts','routines','exercises','rewards','prefs','draft'];
 const base={},lists={};COLS.forEach(c=>{base[c]=new Map;lists[c]=new Map});
 let OB=LS.get('pu-out')||{},db=null,me=null,flushing=false,loaded=false,note='';
 const overlay=c=>{const m=new Map(base[c]);for(const k in OB){const e=OB[k];if(e.c===c)e.d?m.set(e.id,e.d):m.delete(e.id)}lists[c]=m};
-const put=(c,id,d)=>{if(d)OB[c+'/'+id]={c,id,d};else delete OB[c+'/'+id];if(!LS.set('pu-out',OB))say('This phone could not save your last change. Save a backup in Settings now, then free up some space.');overlay(c);if(c==='workouts'||c==='exercises')C=compute();flush()};
+const put=(c,id,d)=>{if(d)OB[c+'/'+id]={c,id,d};else delete OB[c+'/'+id];if(!LS.set('pu-out',OB))say('This phone could not save your last change. Save a backup in Settings now, then free up some space.');overlay(c);if(c==='workouts'||c==='exercises')C=compute();if(c!=='draft'&&loaded)fSoon();flush()};
 async function flush(){if(flushing||!db||!me)return;flushing=true;
   try{for(let k;(k=Object.keys(OB)[0]);){const e=OB[k],r=db.doc(`data/users/${me}/lists/${e.c}/${e.id}`);
     e.d?await r.set(e.d):await r.delete();
@@ -639,7 +639,7 @@ const EQN=[[/Smith/,5],[/Dumbbell/,1],[/Kettlebell/,6],[/\([Bb]and\)|Band /,7],[
 const eqMemo=new Map,equip=e=>{if(e.q)return e.q;if(eqMemo.has(e.n))return eqMemo.get(e.n);const m=EQN.find(x=>x[0].test(e.n));let i=m?m[1]:'bas'.includes(e.k)?4:e.k==='m'?(LIB.includes(e)?4:10):({bar:0,land:0,db:1,db1:1,mach:2,pad:2,sled:2,cab:3,plate:8,ball:8,trx:9,rings:9,kb:6,kb1:6,band:7}[POSE[ruleOf(e)?.[0]]?.[3].e]??10);eqMemo.set(e.n,EQUIP[i]);return EQUIP[i]};
 const eqChips=(a,cur)=>`<div class="chips" aria-label="Equipment" style="margin-bottom:8px">${['',...EQUIP].map(g=>`<button data-a="${a}" data-v="${g}" aria-pressed="${cur===g}">${g||'Any equipment'}</button>`).join('')}</div>`;
 /* ---------- views ---------- */
-const TABS=[['home','Home','<path d="M4 11l8-7 8 7v9H4z"/>'],['lifts','Lifts','<path d="M3 12h18M7 6v12M17 6v12M4 9v6M20 9v6"/>'],['workout','Workout','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['history','History','<path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/>'],['rewards','Rewards','<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 4 1 5 3 5M17 6h3c0 4-1 5-3 5M12 15v5M8 20h8"/>']];
+const TABS=[['home','Home','<path d="M4 11l8-7 8 7v9H4z"/>'],['lifts','Lifts','<path d="M3 12h18M7 6v12M17 6v12M4 9v6M20 9v6"/>'],['workout','Workout','<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],['history','History','<path d="M5 6h14v14H5zM5 11h14M9 3v4M15 3v4"/>'],['rewards','Rewards','<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 4 1 5 3 5M17 6h3c0 4-1 5-3 5M12 15v5M8 20h8"/>'],['friends','Friends','<circle cx="9" cy="9" r="3.5"/><path d="M3 19c0-4 2.5-6 6-6s6 2 6 6M15.5 5.8a3.500 3.500 0 0 1 0 6.400M17.500 13.600c2.300.7 3.500 2.600 3.500 5.400"/>']];
 const S={tab:'home',act:null,actT:0,edit:null,rt:null,lift:null,q:'',grp:'',shown:20,lim:40,rq:"",rg:"",re:"",eq:""};
 {const a=LS.get('pu-act');if(a){S.act=a.w;S.actT=a.t}}
 const W=()=>S.edit||S.act;
@@ -686,13 +686,13 @@ const isPr=(e,s,w)=>{if(S.edit)return false;const b=C.E[e.id]?.best;return b&&sc
 const live=()=>{const w=W();let n=0,x=0,v=0;w.items.forEach(it=>{const e=ex(it.x);it.sets.forEach(s=>{if(s.ok){n++;x+=setXp(e,s,w.u);if(e.k==='w'||e.k==='b')v+=toLb(num(s.w),w.u)*num(s.r)}})});return`<b>+${nf(x)} XP</b> from ${pl(n,'set')}, ${vol(v)} lifted`};
 
 function render(){const y=scrollY,t=tier(C.lv.L);S.stale=false;document.body.style.setProperty('--c',t.c);document.body.style.setProperty('--on',t.on);document.body.style.setProperty('--hb',heroBg(t));
-  $('#nav').innerHTML=TABS.map(([id,n,p])=>`<button data-a="tab" data-v="${id}" ${(S.tab===id||S.tab==='lift'&&id==='lifts'||S.tab==='routine'&&id==='home')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</button>`).join('');
+  $('#nav').innerHTML=TABS.map(([id,n,p])=>`<button data-a="tab" data-v="${id}" ${(S.tab===id||S.tab==='lift'&&id==='lifts'||S.tab==='routine'&&id==='home'||S.tab==='friend'&&id==='friends')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}${id==='friends'?'<i id="fdot" hidden><span hidden>New</span></i>':''}</button>`).join('');
   if(!loaded&&!lists.workouts.size&&!S.act)return;
-  $('#main').innerHTML=V[S.tab]();if(S.tab==='lift')chart();mini();tick();document.querySelectorAll('#main .chips').forEach(c=>{const b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-60});scrollTo(0,y)}
+  $('#main').innerHTML=V[S.tab]();if(S.tab==='lift')chart();mini();tick();if(F.on&&(S.tab==='friends'||S.tab==='friend'))fSeen();else fDot();document.querySelectorAll('#main .chips').forEach(c=>{const b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-60});scrollTo(0,y)}
 const busy=()=>$('#dlg').open||$('#main').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 const soon=()=>busy()?S.stale=true:render();
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.stale&&!busy())render()},500));
-const go=t=>{S.tab=t;const h='#'+(t==='lift'?'lifts':t==='routine'?'home':t);if(location.hash!==h)history.replaceState(null,'',h);render();scrollTo(0,0)};
+const go=t=>{S.tab=t;const h='#'+(t==='lift'?'lifts':t==='routine'?'home':t==='friend'?'friends':t);if(location.hash!==h)history.replaceState(null,'',h);render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==S.tab)go(h)});
 
 /* line chart of best effort per session, one series */
@@ -788,6 +788,70 @@ function finish(){const w=clone(W()),b=C,edit=!!S.edit;w.items=w.items.map(i=>({
   if(edit)S.edit=null;else{S.act=null;saveAct()}
   put('workouts',id,w);go(edit?'history':'home');edit?toast('Changes saved'):summary(b,id)}
 
+/* ---------- friends: optional, off until turned on. Only a summary leaves the phone; never notes, photos or routines ---------- */
+// this key only names the project; the database rules decide who can read what
+const FB={k:'AIzaSyBWMemFTAbxe8qR4Nv_-b_tvTCGkU_1ftQ',b:'https://firestore.googleapis.com/v1/projects/plated-up/databases/(default)/documents',a:'https://identitytoolkit.googleapis.com/v1/accounts:'};
+let F=LS.get('pu-fr')||{on:0},fTok='',fExp=0,fErr='',fBusy=false,fMore=false,fTimer;
+const saveF=()=>LS.set('pu-fr',F),fStr=v=>({stringValue:v}),fLink=o=>'/links/'+[F.uid,o].sort((a,b)=>a<b?-1:1).join('_');
+const fPost=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status,why:j.error?.message||''};return j};
+async function fAuth(){if(fTok&&fExp>Date.now()+6e4)return fTok;
+  if(F.rt){let j;try{j=await fPost('https://securetoken.googleapis.com/v1/token?key='+FB.k,{grant_type:'refresh_token',refresh_token:F.rt})}catch(e){if(/USER_NOT_FOUND|TOKEN_EXPIRED|USER_DISABLED|INVALID_REFRESH/.test(e.why))e.gone=true;throw e}F.rt=j.refresh_token;fTok=j.id_token;fExp=Date.now()+j.expires_in*1e3}
+  else{const j=await fPost(FB.a+'signUp?key='+FB.k,{returnSecureToken:true});F.uid=j.localId;F.rt=j.refreshToken;fTok=j.idToken;fExp=Date.now()+j.expiresIn*1e3}
+  saveF();return fTok}
+async function fs(m,p,b){const t=await fAuth(),r=await fetch(FB.b+p,{method:m,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:b&&JSON.stringify(b)});if(!r.ok)throw{code:r.status};return r.json()}
+const fSummary=()=>{const top=Object.entries(C.E).sort((a,b)=>b[1].xp-a[1].xp).slice(0,12).map(([i,q])=>({i,n:ex(i).n,L:q.lv.L}));
+  const rec=[...lists.workouts].sort((a,b)=>b[1].start-a[1].start).slice(0,10).map(([id,w])=>({n:w.n,t:w.start,d:ms(w),u:w.u,x:C.W[id].xp,v:Math.round(C.W[id].v),e:w.items.map(it=>{const e=ex(it.x),b=it.sets.reduce((a,s)=>score(e,s,w.u)>score(e,a,w.u)?s:a,it.sets[0]);return{i:it.x,n:e.n,k:e.k,s:it.sets.length,w:num(b.w),r:num(b.r),p:C.W[id].prs.includes(it.x)?1:0}})}));
+  const d={L:C.lv.L,p:Math.round(C.lv.p),f:pref('finish','smooth'),ti:title(),st:C.T.streak,g:pref('goal',3),n:C.T.n,top,rec};while(rec.length>1&&JSON.stringify(d).length>19e3)rec.pop();return JSON.stringify(d)};
+// what arrives was written by someone else's phone: force every value into the type we expect
+const fClean=j=>{let d={};try{d=JSON.parse(j)||{}}catch{}const N=(v,m=1e9)=>Math.min(m,Math.max(0,+v||0)),T=v=>String(v??'').slice(0,60),A=(v,n)=>Array.isArray(v)?v.slice(0,n).filter(x=>x&&typeof x==='object'):[];
+  return{L:Math.max(1,Math.floor(N(d.L,99999))),p:N(d.p,100),f:FINISH.some(x=>x[0]===d.f)?d.f:'smooth',ti:T(d.ti),st:N(d.st),g:N(d.g,7),n:N(d.n),top:A(d.top,12).map(x=>({i:T(x.i),n:T(x.n),L:Math.max(1,Math.floor(N(x.L,99999)))})),
+    rec:A(d.rec,10).map(w=>({n:T(w.n),t:N(w.t,9e12),d:N(w.d),u:w.u==='kg'?'kg':'lb',x:N(w.x),v:N(w.v),e:A(w.e,40).map(x=>({i:T(x.i),n:T(x.n),k:'wbacsm'.includes(x.k)&&x.k?.length===1?x.k:'w',s:N(x.s,99),w:N(x.w,1e5),r:N(x.r,1e5),p:!!x.p}))}))}};
+async function fSync(){if(!F.on)return;if(fBusy){fMore=true;return}fBusy=true;const was=JSON.stringify([F.code,F.fr,F.rq,F.out,fErr]);
+  try{await fAuth();
+    for(let i=0;!F.code&&i<4;i++){const c=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join('');try{await fs('PATCH','/codes/'+c+'?currentDocument.exists=false',{fields:{uid:fStr(F.uid)}});F.code=c;saveF()}catch(e){if(e.code!==409&&e.code!==403&&e.code!==400)throw e}}
+    const d=fSummary(),key=F.name+'|'+d;if(F.sent!==key){await fs('PATCH','/users/'+F.uid,{fields:{name:fStr(F.name),data:fStr(d)}});F.sent=key;saveF()}
+    const q=await fs('POST',':runQuery',{structuredQuery:{from:[{collectionId:'links'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:fStr(F.uid)}},limit:60}}),fr={},rq=[],out=[];
+    await Promise.all(q.filter(x=>x.document).map(async x=>{const v=x.document.fields,o=v.m.arrayValue.values.map(y=>y.stringValue).find(y=>y!==F.uid);if(!o)return;
+      if(!v.ok.booleanValue)return v.from.stringValue===F.uid?out.push(o):rq.push({id:o,n:String(v.name.stringValue).slice(0,24)});
+      try{const u=(await fs('GET','/users/'+o)).fields;fr[o]={n:String(u.name.stringValue).slice(0,24),d:fClean(u.data.stringValue)}}catch(e){if(F.fr[o])fr[o]=F.fr[o];else if(e.code===404)fr[o]={n:'Friend',d:fClean('{}')};else throw e}}));
+    F.fr=fr;F.rq=rq;F.out=out;fErr='';saveF()}
+  catch(e){if(e?.gone){F={on:0,name:F.name};saveF();fErr='';toast('Sharing was turned off for this phone. Turn it on again to get a new code.')}else fErr=e?.code===429?'The free database is busy. It will try again later.':'Could not reach your friends just now. Showing the last update.'}
+  fBusy=false;if(was!==JSON.stringify([F.code,F.fr,F.rq,F.out,fErr])||!F.on){fDot();if(S.tab==='friends'||S.tab==='friend')soon()}if(fMore){fMore=false;fSoon()}}
+const fSoon=(w=1500)=>{if(!F.on)return;clearTimeout(fTimer);fTimer=setTimeout(fSync,w)};
+addEventListener('online',()=>fSoon(500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)fSoon(300)});
+const fNew=()=>F.on&&(F.rq.length>0||Object.entries(F.fr).some(([id,f])=>(f.d.rec[0]?.t||0)>(F.seen[id]||0)));
+const fDot=()=>{const e=$('#fdot');if(e)e.hidden=!fNew()};
+const fSeen=()=>{let c=false;for(const id in F.fr){const t=F.fr[id].d.rec[0]?.t||0;if(t>(F.seen[id]||0)){F.seen[id]=t;c=true}}if(c)saveF();fDot()};
+const fCode=()=>F.code?F.code.slice(0,4)+'-'+F.code.slice(4):'';
+const fWeek=d=>d.rec.filter(w=>week(w.t)===week(Date.now())).length,fStreak=d=>d.rec[0]&&week(Date.now())-week(d.rec[0].t)<=1?d.st:0;
+const fWhen=t=>{const a=new Date(t).toDateString();return a===new Date().toDateString()?'today':a===new Date(Date.now()-864e5).toDateString()?'yesterday':day(t)};
+V.friends=()=>{if(!F.on)return`<div class="w"><section><h1>Friends</h1><p style="margin:12px 0">See each other's levels and finished workouts. You both need Plated Up, and nobody sees anything until one of you sends a request and the other accepts.</p></section>
+  <section class="card" style="padding-block:16px"><h3>What friends can see</h3><p style="margin-top:6px">Your name here, level, exercise levels, streak and last 10 workouts, with exercises, best sets and records.</p><h3 style="margin-top:14px">What stays on this phone</h3><p style="margin-top:6px">Workout notes, photos, routines and everything older.</p></section>
+  <section><form class="stack" data-f="fron"><label>Name your friends will see<input id="fr-name" required maxlength="24" autocomplete="off" value="${esc(F.name||'')}"></label><button class="pri">Turn on sharing</button><p class="mute">Your summary is stored online in this app's Google Firebase database. You can turn this off and delete it any time.</p></form></section></div>`;
+  const fr=Object.entries(F.fr).sort((a,b)=>b[1].d.L-a[1].d.L);
+  return`<div class="w"><section style="padding-bottom:16px"><h1>Friends</h1>${fErr?`<p class="mute" style="margin-top:8px">${fErr}</p>`:''}</section>
+  ${F.rq.map(r=>`<div class="card" style="margin-bottom:12px"><h3>${esc(r.n)} wants to connect</h3><p style="margin:4px 0 12px">Accept only if you know them. You will see each other's levels and workouts.</p><div class="row" style="gap:8px"><button class="pri" data-a="fracc" data-v="${esc(r.id)}">Accept</button><button data-a="frdel" data-v="${esc(r.id)}">Decline</button></div></div>`).join('')}
+  ${fr.length?`<div class="grid">${fr.map(([id,f])=>{const d=f.d,w=d.rec[0],t=tier(d.L);return`<button class="card frc" data-a="friend" data-v="${esc(id)}"><span class="fp">${plate(d.L,{f:d.f})}</span><span><b class="fn">${esc(f.n)}</b><span>Level ${nf(d.L)}, ${esc(t.n)}</span><small class="mute">${pl(fWeek(d),'workout')} this week</small>${w?`<small class="mute">Last: ${esc(w.n)}, ${fWhen(w.t)}</small>`:'<small class="mute">No workouts yet</small>'}</span></button>`}).join('')}</div>`:F.rq.length?'':'<p>No friends connected yet. Send your code to a friend, or enter theirs below.</p>'}
+  ${F.out.map(o=>`<div class="row sp" style="margin-top:12px"><span>Waiting for ${F.codes[o]?esc(F.codes[o]):'a friend'} to accept</span><button data-a="frdel" data-v="${esc(o)}">Cancel</button></div>`).join('')}
+  <section><h2>Your code</h2><div class="card"><div class="num" style="font-size:36px;letter-spacing:.04em">${fCode()||'Getting your code'}</div><div class="row" style="gap:8px;margin-top:10px"><button data-a="frsend" ${F.code?'':'disabled'}>Send code</button><button data-a="frcopy" ${F.code?'':'disabled'}>Copy</button></div></div></section>
+  <section><h2>Add a friend</h2><form class="row" style="gap:8px" data-f="fradd"><input id="fr-code" class="g" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Friend's code" placeholder="ABCD-EFGH" value="${esc(S.fc||'')}"><button class="pri">Send request</button></form></section>
+  <section><h2>Your sharing</h2><form class="row" style="gap:8px" data-f="frname"><input id="fr-name" class="g" required maxlength="24" autocomplete="off" aria-label="Name your friends see" value="${esc(F.name)}"><button>Save name</button></form><p class="mute" style="margin:12px 0">Friends see your update after you finish a workout. If you remove the app from your phone, you will get a new code and need to add each other again.</p><button class="bad" data-a="froff">Stop sharing</button></section></div>`};
+V.friend=()=>{const f=F.on&&F.fr[S.fr];if(!f)return V.friends();const d=f.d,t=tier(d.L),u=unit();
+  return`<div class="hero" style="--c:${t.c};--on:${t.on};--hb:${heroBg(t)}"><div class="w"><div><button data-a="tab" data-v="friends" style="background:none;padding:0">Back to friends</button><h1 style="font-size:clamp(26px,8vw,64px)">${esc(f.n)}</h1><div class="bar"><i style="width:${d.p}%"></i></div><p>Level ${nf(d.L)}, ${esc(t.n)}</p>${d.ti?`<p>${esc(d.ti)}</p>`:''}</div><div class="pl">${plate(d.L,{big:1,p:d.p,f:d.f})}</div></div></div><div class="w">
+  <section><div class="stats"><div><div class="num">${fWeek(d)}${d.g?' of '+d.g:''}</div>workouts this week</div><div><div class="num">${pl(fStreak(d),'week')}</div>training streak</div><div><div class="num">${nf(d.n)}</div>${d.n===1?'workout':'workouts'} in total</div></div></section>
+  <section><h2>Recent workouts</h2>${d.rec.map(w=>`<div class="card" style="margin-bottom:12px"><div class="row sp"><h3>${esc(w.n)}</h3><b>+${nf(w.x)} XP</b></div><p class="mute">${fWhen(w.t).replace(/^./,c=>c.toUpperCase())}, ${w.d?Math.max(1,Math.round(w.d/6e4))+' min':'not timed'}, ${vol(w.v)} lifted</p><p style="margin-top:8px">${w.e.map(x=>`${x.s} \u00d7 ${esc(x.n)}, best ${esc(setText({k:x.k},x,w.u,u))}${x.p?' <b>(record)</b>':''}`).join('<br>')}</p></div>`).join('')||'<p>Nothing yet. Their next finished workout will show up here.</p>'}</section>
+  ${d.top.length?`<section><h2>Exercise levels</h2>${d.top.map(x=>{const me=C.E[x.i]?.lv.L;return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:52px;flex:none">${plate(x.L)}</span><span class="g"><b>${esc(x.n)}</b><br><small class="mute">Level ${nf(x.L)}. ${me?'You are level '+nf(me)+'.':'You have not trained this yet.'}</small></span></div>`}).join('')}</section>`:''}
+  <section><button class="bad" data-a="frask" data-v="${esc(S.fr)}">Remove friend</button></section></div>`};
+const fTry=async fn=>{try{await fn();return true}catch(e){toast(navigator.onLine===false?'You are offline. Try again when you have a connection.':'That did not go through. Try again in a moment.');return false}};
+const fForms={
+async fron(){const n=$('#fr-name').value.trim();if(!n)return;const b=$('[data-f=fron] button');b.disabled=true;b.textContent='Turning on';F={on:0,name:n,code:'',fr:{},rq:[],out:[],codes:{},seen:{}};fTok='';if(await fTry(fAuth)){F.on=1;saveF();document.activeElement?.blur();render();fSync()}else render()},
+frname(){const n=$('#fr-name').value.trim();if(!n)return;F.name=n;saveF();document.activeElement?.blur();fSoon(0);toast('Name saved')},
+async fradd(){const c=$('#fr-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8)return toast('A code has 8 letters and numbers');if(c===F.code)return toast('That is your own code. Enter your friend\u2019s.');
+  await fTry(async()=>{let o;try{o=(await fs('GET','/codes/'+c)).fields.uid.stringValue}catch(e){if(e.code===404)return toast('No one has that code. Check it with your friend.');throw e}
+    if(F.fr[o])return toast('You are already connected');if(F.rq.some(r=>r.id===o))return A.fracc(o);
+    try{await fs('PATCH',fLink(o)+'?currentDocument.exists=false',{fields:{m:{arrayValue:{values:[F.uid,o].sort((a,b)=>a<b?-1:1).map(fStr)}},from:fStr(F.uid),name:fStr(F.name),ok:{booleanValue:false}}})}catch(e){if(e.code!==409&&e.code!==403&&e.code!==400)throw e}
+    F.codes[o]=c.slice(0,4)+'-'+c.slice(4);S.fc='';saveF();document.activeElement?.blur();$('#fr-code').value='';toast('Request sent');await fSync();render()})}};
+
 /* ---------- actions ---------- */
 const at=v=>{const[i,j]=v.split('.').map(Number);return[i,j,W().items[i],W().items[i]?.sets[j]]};
 const undoable=(c,id,m)=>{const old=lists[c].get(id);put(c,id,null);render();toast(m,()=>{put(c,id,clone(old));render()})};
@@ -806,10 +870,18 @@ async shsend(){if(!SH.blob)return toast('The picture is still being made. Try ag
 },
 async shcopy(){const tip=$('#sh-tip');if(!SH.blob)return;const png=loadImg(SH.url).then(i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);return new Promise(r=>c.toBlob(r,'image/png'))});try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);tip.textContent='Copied. Paste it into a message.'}catch{tip.textContent='Copying did not work. Use Send or save instead.'}},
 async backup(){const n=lists.workouts.size,f=new File([JSON.stringify({app:'plate-up',v:1,saved:Date.now(),items:Object.values(OB).filter(e=>e.d&&e.c!=='draft')})],'plated-up-backup-'+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});if(await sendFile(f)){LS.set('pu-backup',{t:Date.now(),n});appNote();const l=$('#bk-last');if(l)l.textContent='Last backup: '+day(Date.now())}},
-async dorestore(){const L=A.pending||[];A.pending=null;L.forEach(e=>OB[e.c+'/'+e.id]=e);if(!LS.set('pu-out',OB))return toast('This phone does not have room for that backup.');COLS.forEach(overlay);C=compute();close();go('home');toast('Backup restored: '+pl(L.filter(e=>e.c==='workouts').length,'workout'))},
+async dorestore(){const L=A.pending||[];A.pending=null;L.forEach(e=>OB[e.c+'/'+e.id]=e);if(!LS.set('pu-out',OB))return toast('This phone does not have room for that backup.');COLS.forEach(overlay);C=compute();close();go('home');fSoon();toast('Backup restored: '+pl(L.filter(e=>e.c==='workouts').length,'workout'))},
 look(v){const e=ex(v);sheet(`<div class="stack"><h2>${esc(e.n)}</h2>${duo(e)}<p class="mute">The main muscles worked are in red.</p><button class="pri" data-a="close">Close</button></div>`)},
 rtadd(v){S.rt.items.push({x:v,sets:3});const y=$("#rq").getBoundingClientRect().top;render();scrollBy(0,$("#rq").getBoundingClientRect().top-y);toast(ex(v).n+" added")},
 rgrp(v,b){S.rg=v;press(b);$("#rres").innerHTML=rtFind()},
+friend(v){S.fr=v;go('friend')},
+async fracc(v){if(await fTry(()=>fs('PATCH',fLink(v)+'?updateMask.fieldPaths=ok',{fields:{ok:{booleanValue:true}}}))){F.rq=F.rq.filter(r=>r.id!==v);await fSync();render();toast('You are connected')}},
+async frdel(v){if(await fTry(()=>fs('DELETE',fLink(v)))){F.rq=F.rq.filter(r=>r.id!==v);F.out=F.out.filter(o=>o!==v);delete F.fr[v];delete F.codes[v];saveF();close();if(S.tab==='friend')go('friends');else render();fSoon()}},
+frask(v){sheet(`<div class="stack"><h2>Remove ${esc(F.fr[v]?.n)}?</h2><p>You will stop seeing each other's workouts. You can add each other again with a code.</p><button class="pri" data-a="frdel" data-v="${esc(v)}">Remove friend</button><button class="ghost" data-a="close">Go back</button></div>`)},
+async frsend(){const m=`Add me on Plated Up. My code is ${fCode()}`,url='https://plated-up.github.io/';if(navigator.share)try{await navigator.share({text:m,url})}catch(e){if(e.name!=='AbortError')A.frcopy()}else A.frcopy()},
+async frcopy(){try{await navigator.clipboard.writeText(fCode());toast('Code copied')}catch{toast('Copying is blocked. Your code is '+fCode())}},
+froff(){ask('Stop sharing?','This deletes your summary and code from the internet and disconnects your friends. Workouts on this phone are not touched.','Stop sharing','dofroff')},
+async dofroff(){const b=$('#dlg .pri');if(b)b.disabled=true;if(await fTry(async()=>{const q=await fs('POST',':runQuery',{structuredQuery:{from:[{collectionId:'links'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:fStr(F.uid)}}}});for(const x of q)if(x.document)await fs('DELETE','/links/'+x.document.name.split('/').pop());await fs('DELETE','/users/'+F.uid);if(F.code)await fs('DELETE','/codes/'+F.code);await fPost(FB.a+'delete?key='+FB.k,{idToken:await fAuth()})})){clearTimeout(fTimer);F={on:0,name:F.name};fTok='';saveF();close();render();toast('Sharing is off and your summary is deleted')}else if(b)b.disabled=false},
 tab:v=>{close();if(v!=='workout'&&S.edit&&S.tab==='workout')S.edit=null;go(v)},lift:v=>{S.lift=v;go('lift')},close,resume(){close();S.edit=null;go('workout')},
 start(){begin('',[])},startrt(v){const r=rtOf(v);begin(r.n,r.items.map(i=>blank(i.x,i.sets)))},
 repeat(v){const w=lists.workouts.get(v);begin(w.n,w.items.map(i=>({x:i.x,sets:i.sets.map(s=>({w:'',r:'',t:s.t,ok:false}))})))},
@@ -835,7 +907,7 @@ discard(){S.edit?(S.edit=null,go('history')):ask('Discard this workout?','The se
 'finish-set'(v){put('prefs','finish',{v});render()},'title-set'(v){put('prefs','title',{v});render()},
 newrw(){sheet(`<form class="stack" data-f="rw"><h2>Add a reward</h2><label>What you’ll get<input id="rw-n" required maxlength="80" placeholder="New lifting straps"></label><label>Based on<select id="rw-x"><option value="">Overall level</option>${exs().filter(e=>!e.hidden).sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<option value="${esc(e.id)}">${esc(e.n)}</option>`).join('')}</select></label><label>When I reach level<input id="rw-l" type="number" min="2" max="9999" required value="${Math.ceil((C.lv.L+1)/5)*5}"></label><button class="pri">Save reward</button></form>`)},
 claim(v){put('rewards',v,{...clone(lists.rewards.get(v)),done:Date.now()});render();toast('Claimed. You earned it.')},
-settings(){sheet(`<div class="stack"><h2>Settings</h2><label>Weight unit<select id="p-unit"><option value="lb">Pounds (lb)</option><option value="kg" ${unit()==='kg'?'selected':''}>Kilograms (kg)</option></select></label><label>Weekly workout goal<select id="p-goal">${[1,2,3,4,5,6,7].map(v=>`<option ${pref('goal',3)===v?'selected':''}>${v}</option>`).join('')}</select></label><h3>Backup</h3><p>Your workouts are only on this phone. Save a backup to Files or iCloud Drive now and then, so a lost or new phone does not mean starting over.</p><p class="mute" id="bk-last">${LS.get("pu-backup")?"Last backup: "+day(LS.get("pu-backup").t):"No backup yet"}</p><div class="row" style="gap:8px"><button class="g" data-a="backup">Save a backup</button><label class="btn g">Restore<input type="file" id="bk-file" accept=".json,application/json"></label></div><h3>How XP works</h3><p>Every checked set earns XP from its reps and weight. Each exercise has a reference weight, such as 135 lb for bench press, where 10 reps earns 100 XP. Double the weight earns 175 XP.</p><p>XP goes to that exercise and to your overall level. Beating a record adds 50 XP; warm-ups earn half. Each level needs a little more than the last, and there is no top level.</p><button class="pri" data-a="close">Done</button></div>`)}};
+settings(){sheet(`<div class="stack"><h2>Settings</h2><label>Weight unit<select id="p-unit"><option value="lb">Pounds (lb)</option><option value="kg" ${unit()==='kg'?'selected':''}>Kilograms (kg)</option></select></label><label>Weekly workout goal<select id="p-goal">${[1,2,3,4,5,6,7].map(v=>`<option ${pref('goal',3)===v?'selected':''}>${v}</option>`).join('')}</select></label><h3>Backup</h3><p>Your full history is only on this phone. Save a backup to Files or iCloud Drive now and then, so a lost or new phone does not mean starting over.</p><p class="mute" id="bk-last">${LS.get("pu-backup")?"Last backup: "+day(LS.get("pu-backup").t):"No backup yet"}</p><div class="row" style="gap:8px"><button class="g" data-a="backup">Save a backup</button><label class="btn g">Restore<input type="file" id="bk-file" accept=".json,application/json"></label></div><h3>How XP works</h3><p>Every checked set earns XP from its reps and weight. Each exercise has a reference weight, such as 135 lb for bench press, where 10 reps earns 100 XP. Double the weight earns 175 XP.</p><p>XP goes to that exercise and to your overall level. Beating a record adds 50 XP; warm-ups earn half. Each level needs a little more than the last, and there is no top level.</p><button class="pri" data-a="close">Done</button></div>`)}};
 A.savert=v=>{const w=lists.workouts.get(v);S.rt={n:w.n,items:w.items.map(i=>({x:i.x,sets:i.sets.length}))};go('routine')};
 const add=x=>{if(S.tab==='routine')S.rt.items.push({x,sets:3});else{const p=last(x,W().id);W().items.push(blank(x,p?.sets.length||3));saveAct()}close();render();const n=document.querySelectorAll('.ex');n[n.length-1]?.scrollIntoView({block:'center'})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});
@@ -845,6 +917,7 @@ document.addEventListener('input',e=>{const t=e.target,id=t.id;
   else if(id==='w-date'){const d=new Date(t.value).getTime();if(d){const w=W();w.end+=d-w.start;w.start=d}}
   else if(id==='rt-name')S.rt.n=t.value
   else if(id==='q'){S.q=t.value;S.lim=40;const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}
+  else if(id==='fr-code')S.fc=t.value
   else if(id==='rq'){S.rq=t.value;$('#rres').innerHTML=rtFind()}
   else if(id==='bk-file'){const f=t.files[0];t.value='';f?.text().then(x=>{const b=JSON.parse(x),ok=e=>e&&COLS.includes(e.c)&&e.c!=='draft'&&typeof e.id==='string'&&e.d&&typeof e.d==='object'&&(e.c!=='workouts'||e.d.start>0&&e.d.end>0&&Array.isArray(e.d.items)&&e.d.items.every(i=>typeof i.x==='string'&&Array.isArray(i.sets)))&&(e.c!=='routines'||Array.isArray(e.d.items));if(b.app!=='plate-up'||!Array.isArray(b.items)||!b.items.every(ok))throw 0;A.pending=b.items.map(({c,id,d})=>({c,id,d}));ask('Restore this backup?',`It has ${pl(b.items.filter(e=>e.c==='workouts').length,'workout')}, saved ${day(b.saved)}. Anything already in the app stays, and matching items are replaced by the backup.`,'Restore','dorestore')}).catch(()=>toast('That file is not a Plated Up backup.'))}
   else if(id==='sh-cap'){SH.cap=t.value;clearTimeout(SH.t);SH.t=setTimeout(drawShare,250)}
@@ -855,11 +928,12 @@ document.addEventListener('input',e=>{const t=e.target,id=t.id;
   else if(id==='p-goal'){put('prefs',id.slice(2),{v:+t.value});S.stale=true}});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.s)e.target.select()});
 document.addEventListener('submit',e=>{e.preventDefault();const v=i=>$('#'+i).value;
+  if(fForms[e.target.dataset.f])return fForms[e.target.dataset.f]();
   if(e.target.dataset.f==='rw'){put('rewards',uid('g'),{n:v('rw-n').trim(),x:v('rw-x'),l:Math.max(2,Math.round(+v('rw-l'))),done:0});close();render()}
   else{const old=v('ne-id'),k=v('ne-k'),id=old||uid('x');put('exercises',id,{...(old?clone(lists.exercises.get(old)):{}),n:v('ne-n').trim(),g:v('ne-g'),q:v('ne-q'),k,ref:'wc'.includes(k)?toLb(num(v('ne-r'))||50,unit()):{b:7,a:8,s:1.6,m:10}[k]});
     if(!old&&(S.tab==='routine'||S.tab==='workout'&&W()))add(id);else{close();render()}}});
 
-const start=d=>{if(d?.edit)S.edit=d.edit;if(d?.rt)S.rt=d.rt;C=compute();COLS.forEach(overlay);C=compute();const h=location.hash.slice(1);S.tab=S.edit?'workout':S.rt?'routine':TABS.some(t=>t[0]===h)?h:'home';render();connect()};
+const start=d=>{if(d?.edit)S.edit=d.edit;if(d?.rt)S.rt=d.rt;C=compute();COLS.forEach(overlay);C=compute();const h=location.hash.slice(1);S.tab=S.edit?'workout':S.rt?'routine':TABS.some(t=>t[0]===h)?h:'home';render();connect();fSoon(800)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({edit:S.edit,rt:S.rt}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
