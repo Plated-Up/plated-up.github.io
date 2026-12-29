@@ -70,6 +70,8 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 .pic{display:block;flex:none;background:#f4f3f0;color:#19191b;border-radius:10px;overflow:hidden;margin:0;padding:3px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}.duo.one{grid-template-columns:minmax(0,274px)}.duo figcaption{text-align:center;font-weight:600;padding:2px 0 6px}
 #sh-img{display:block;margin:auto;max-width:100%;max-height:52dvh;min-height:200px;border-radius:12px;-webkit-touch-callout:default}.btn{display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--panel);padding:8px 16px;font-size:16px;cursor:pointer;position:relative}.btn.pri{background:var(--c)}.btn input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.btn:focus-within{outline:3px solid light-dark(#1d5fd1,#8db6ff);outline-offset:2px}.look{padding:0;background:none;border-radius:10px;min-height:0}.adds .lift{grid-template-columns:64px minmax(0,1fr) auto}.adds .lift>i{font-style:normal;font-weight:600;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 14px}
 #toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 16px;z-index:20;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:none;text-decoration:underline;padding:4px 8px}
+#spl{position:fixed;inset:0;z-index:50;background:var(--hb,var(--c));color:var(--on);display:grid;place-content:center;justify-items:center;gap:18px;animation:splout .3s ease-in 1.15s both}#spl svg{width:min(62vw,280px);overflow:visible}#spl b{font:700 clamp(46px,14vw,72px)/1 "Barlow Condensed","Arial Narrow",sans-serif;animation:splup .4s cubic-bezier(.2,1.3,.4,1) .5s both}#spl rect{fill:currentColor}#spl g{animation:splin .38s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes splin{from{transform:translateX(var(--x));opacity:0}}@keyframes splup{from{transform:translateY(22px);opacity:0}}@keyframes splout{to{opacity:0;transform:scale(1.05)}}
 #inst{background:#2ee6a0;color:#08150f}#inst .w{padding-block:11px}#inst b{font-size:17px;line-height:1.3}#inst button{background:#08150f;color:#fff;flex:none}
 body.gate nav,body.gate #b-set,body.gate #note,body.gate #mini{display:none!important}
 .how{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:14px}.how li:before{content:counter(n);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#2ee6a0;color:#08150f;font:700 26px "Barlow Condensed",sans-serif}.how b{display:block;font-size:19px;line-height:1.25}.how small{display:block;color:var(--mute);margin-top:2px}.how svg,.how img{width:48px;height:48px;border-radius:12px}.how svg{background:#0a7cff;color:#fff;padding:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -876,7 +878,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-28.13';let upT=0;
+const BUILD='2026-12-28.14';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
@@ -959,7 +961,13 @@ document.addEventListener('submit',e=>{e.preventDefault();const v=i=>$('#'+i).va
   else{const old=v('ne-id'),k=v('ne-k'),id=old||uid('x');put('exercises',id,{...(old?clone(lists.exercises.get(old)):{}),n:v('ne-n').trim(),g:v('ne-g'),q:v('ne-q'),k,ref:'wc'.includes(k)?toLb(num(v('ne-r'))||50,unit()):{b:7,a:8,s:1.6,m:10}[k]});
     if(!old&&(S.tab==='routine'||S.tab==='workout'&&W()))add(id);else{close();render()}}});
 
-const start=d=>{if(d?.edit)S.edit=d.edit;if(d?.rt)S.rt=d.rt;C=compute();COLS.forEach(overlay);C=compute();const h=location.hash.slice(1);S.tab=S.edit?'workout':S.rt?'routine':TABS.some(t=>t[0]===h)?h:'home';render();connect();fSoon(800)};
+const start=d=>{if(d?.edit)S.edit=d.edit;if(d?.rt)S.rt=d.rt;C=compute();COLS.forEach(overlay);C=compute();const h=location.hash.slice(1);S.tab=S.edit?'workout':S.rt?'routine':TABS.some(t=>t[0]===h)?h:'home';render();connect();fSoon(800);splash()};
+/* opening animation: on launch, and on return after a minute away; never during a workout or over an open pop-up */
+const splash=()=>{if(S.act||S.edit||gated()||$('#spl')||$('#dlg').open||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const e=document.createElement('div');e.id='spl';e.setAttribute('aria-hidden','true');
+  e.innerHTML='<svg viewBox="0 0 240 100"><rect x="4" y="46" width="232" height="8" rx="4"/>'+[[60,14,92],[43,13,68],[28,11,46]].map(([x,w,h],i)=>[[x,-110],[240-x-w,110]].map(([X,m])=>`<g style="--x:${m}px;animation-delay:${.05+i*.12}s"><rect x="${X}" y="${50-h/2}" width="${w}" height="${h}" rx="4"/></g>`).join('')).join('')+'</svg><b>Plated Up</b>';
+  e.onclick=()=>e.remove();document.body.append(e);setTimeout(()=>e.remove(),1500)};
+let awayAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)awayAt=Date.now();else if(awayAt&&Date.now()-awayAt>6e4)splash()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({edit:S.edit,rt:S.rt}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
