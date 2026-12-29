@@ -976,7 +976,7 @@ V.friend=()=>{const f=F.on&&F.fr[S.fr];if(!f)return V.friends();const d=f.d,t=ti
   return`<div class="hero" style="--c:${t.c};--on:${t.on};--hb:${heroBg(t)}"><div class="w"><div><button data-a="tab" data-v="friends" style="background:none;padding:0">Back to friends</button><h1 style="font-size:clamp(26px,8vw,64px)">${esc(f.n)}</h1><div class="bar"><i style="width:${d.p}%"></i></div><p>Level ${nf(d.L)}, ${esc(t.n)}</p>${d.ti?`<p>${esc(d.ti)}</p>`:''}</div><div class="pl">${plate(d.L,{big:1,p:d.p,f:d.f})}</div></div></div><div class="w">
   <section><div class="stats"><div><div class="num">${fWeek(d)}${d.g?' of '+d.g:''}</div>workouts this week</div><div><div class="num">${pl(fStreak(d),'week')}</div>training streak</div><div><div class="num">${nf(d.n)}</div>${d.n===1?'workout':'workouts'} in total</div></div></section>
   <section><h2>Recent workouts</h2>${d.rec.map(w=>`<div class="card" style="margin-bottom:12px"><div class="row sp"><h3>${esc(w.n)}</h3><b>+${nf(w.x)} XP</b></div><p class="mute">${fWhen(w.t).replace(/^./,c=>c.toUpperCase())}, ${w.d?Math.max(1,Math.round(w.d/6e4))+' min':'not timed'}, ${vol(w.v)} lifted</p><p style="margin-top:8px">${w.e.map(x=>`${x.s} \u00d7 ${esc(x.n)}, best ${esc(setText({k:x.k},x,w.u,u))}${x.p?' <b>(record)</b>':''}`).join('<br>')}</p></div>`).join('')||'<p>Nothing yet. Their next finished workout will show up here.</p>'}</section>
-  ${d.top.length?`<section><h2>Exercise levels</h2>${d.top.map(x=>{const me=C.E[x.i]?.lv.L;return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:52px;flex:none">${plate(x.L)}</span><span class="g"><b>${esc(x.n)}</b><br><small class="mute">Level ${nf(x.L)}. ${me?'You are level '+nf(me)+'.':'You have not trained this yet.'}</small></span></div>`}).join('')}</section>`:''}
+  ${d.top.length?`<section><h2>Exercise levels</h2>${d.top.map(x=>{const me=C.E[x.i]?.lv.L;return`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:52px;flex:none">${plate(x.L,{f:d.f})}</span><span class="g"><b>${esc(x.n)}</b><br><small class="mute">Level ${nf(x.L)}. ${me?'You are level '+nf(me)+'.':'You have not trained this yet.'}</small></span></div>`}).join('')}</section>`:''}
   <section><button class="bad" data-a="frask" data-v="${esc(S.fr)}">Remove friend</button></section></div>`};
 const fTry=async fn=>{try{await fn();return true}catch(e){toast(navigator.onLine===false?'You are offline. Try again when you have a connection.':'That did not go through. Try again in a moment.');return false}};
 const fForms={
@@ -997,7 +997,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-29.4';let upT=0;
+const BUILD='2026-12-29.5';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
