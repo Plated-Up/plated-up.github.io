@@ -65,7 +65,7 @@ nav button{position:relative}#fdot{position:absolute;top:7px;left:calc(50% + 11p
 .set .pv{font-size:14px;color:var(--mute);line-height:1.2}.gain{font-weight:600;color:var(--ink)}
 .chips{scrollbar-width:thin;display:flex;gap:8px;overflow-x:auto;padding:4px}.chips button{flex:none;padding-inline:14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.pick button{padding:14px 10px;text-align:center;line-height:1.25;height:auto}.pick .on{outline:3px solid var(--ink)}.pick svg{width:84px;margin:0 auto 8px}.pick small{display:block;font-weight:400}
-dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88dvh;padding:20px;overflow-y:auto}dialog::backdrop{background:#000a}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88dvh;padding:20px;overflow-y:auto}.xw{position:sticky;top:0;height:0;z-index:3}.xw button{position:absolute;top:-10px;right:-10px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--panel);color:var(--ink);box-shadow:0 0 0 3px var(--bg)}.xw svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.xw+.row,.xw+.stack>h2:first-child{padding-right:46px}.xw:has(+.stack>.win) button{box-shadow:none}dialog::backdrop{background:#000a}
 .stack{display:grid;gap:14px}
 .pic{display:block;flex:none;background:#f4f3f0;color:#19191b;border-radius:10px;overflow:hidden;margin:0;padding:3px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}.duo.one{grid-template-columns:minmax(0,274px)}.duo figcaption{text-align:center;font-weight:600;padding:2px 0 6px}
 #sh-img{display:block;margin:auto;max-width:100%;max-height:52dvh;min-height:200px;border-radius:12px;-webkit-touch-callout:default}.btn{display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--panel);padding:8px 16px;font-size:16px;cursor:pointer;position:relative}.btn.pri{background:var(--c)}.btn input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.btn:focus-within{outline:3px solid light-dark(#1d5fd1,#8db6ff);outline-offset:2px}.look{padding:0;background:none;border-radius:10px;min-height:0}.adds .lift{grid-template-columns:64px minmax(0,1fr) auto}.adds .lift>i{font-style:normal;font-weight:600;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 14px}
@@ -728,7 +728,7 @@ document.addEventListener('visibilitychange',tick);
 setInterval(tick,500);
 
 /* ---------- dialogs ---------- */
-const sheet=h=>{const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0},close=()=>$('#dlg').open&&$('#dlg').close();
+const sheet=h=>{const d=$('#dlg');d.innerHTML='<div class="xw"><button type="button" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+h;if(!d.open)d.showModal();d.scrollTop=0},close=()=>$('#dlg').open&&$('#dlg').close();
 $('#dlg').addEventListener('close',()=>{S.swap=null;S.q='';S.grp='';S.eq='';if(S.stale||S.tab==='lifts')render()});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)close()});
 let tt;const toast=(m,undo)=>{const t=$('#toast');t.replaceChildren(m);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8e3:3500)};
@@ -860,7 +860,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-28.11';let upT=0;
+const BUILD='2026-12-28.12';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
