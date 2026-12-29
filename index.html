@@ -70,6 +70,10 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 .pic{display:block;flex:none;background:#f4f3f0;color:#19191b;border-radius:10px;overflow:hidden;margin:0;padding:3px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}.duo.one{grid-template-columns:minmax(0,274px)}.duo figcaption{text-align:center;font-weight:600;padding:2px 0 6px}
 #sh-img{display:block;margin:auto;max-width:100%;max-height:52dvh;min-height:200px;border-radius:12px;-webkit-touch-callout:default}.btn{display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--panel);padding:8px 16px;font-size:16px;cursor:pointer;position:relative}.btn.pri{background:var(--c)}.btn input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.btn:focus-within{outline:3px solid light-dark(#1d5fd1,#8db6ff);outline-offset:2px}.look{padding:0;background:none;border-radius:10px;min-height:0}.adds .lift{grid-template-columns:64px minmax(0,1fr) auto}.adds .lift>i{font-style:normal;font-weight:600;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 14px}
 #toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 16px;z-index:20;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:none;text-decoration:underline;padding:4px 8px}
+#inst{background:#2ee6a0;color:#08150f}#inst .w{padding-block:11px}#inst b{font-size:17px;line-height:1.3}#inst button{background:#08150f;color:#fff;flex:none}
+body.gate nav,body.gate #b-set,body.gate #note,body.gate #mini{display:none!important}
+.how{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:14px}.how li:before{content:counter(n);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#2ee6a0;color:#08150f;font:700 26px "Barlow Condensed",sans-serif}.how b{display:block;font-size:19px;line-height:1.25}.how small{display:block;color:var(--mute);margin-top:2px}.how svg,.how img{width:48px;height:48px;border-radius:12px}.how svg{background:#0a7cff;color:#fff;padding:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gatehd{display:flex;gap:16px;align-items:center;margin-bottom:18px}.gatehd img{width:84px;height:84px;border-radius:20px;flex:none}.gatehd h1{font-size:38px}
 #upd{background:var(--panel)}#upd .w{padding-block:9px}#note{background:var(--panel);font-size:15px}#note .w{padding-block:9px}
 [hidden]{display:none!important}
 .clk{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.clk .num{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}.clk small{display:block;color:var(--mute)}.clk button{display:flex;align-items:center;gap:7px;padding-inline:14px}
@@ -87,7 +91,7 @@ body.run{padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}body.run #
 <body>
 <header class="top"><div class="w"><b>Plated Up</b><span class="row"><button data-a="settings" id="b-set">Settings</button></span></div></header>
 <div id="note" hidden><div class="w"></div></div>
-<div id="upd" hidden><div class="w row sp"><b>A new version is ready</b><button class="pri" data-a="update">Update now</button></div></div><main id="main"><div class="w"><section><h2>Loading your lifts</h2></section></div></main>
+<div id="inst" hidden><div class="w row sp"><b>Not installed yet. Workouts logged here will not move to the app.</b><button data-a="howto">Install</button></div></div><div id="upd" hidden><div class="w row sp"><b>A new version is ready</b><button class="pri" data-a="update">Update now</button></div></div><main id="main"><div class="w"><section><h2>Loading your lifts</h2></section></div></main>
 <aside id="mini" aria-label="Current workout" hidden></aside>
 <nav aria-label="Main"><div id="nav"></div></nav>
 <dialog id="dlg"></dialog>
@@ -162,7 +166,18 @@ async function flush(){if(flushing||!db||!me)return;flushing=true;
 addEventListener('online',flush);
 const say=t=>{note=t;$('#note').hidden=!t;$('#note div').textContent=t};
 const INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad/.test(navigator.userAgent);
-const appNote=()=>{if(!INSTALLED&&IOS)return say('Install first: tap the Share button, then Add to Home Screen, and open Plated Up from its icon. Workouts logged here in the browser stay in the browser.');
+/* phone browsers get the install steps before the app, because the browser and the installed app keep separate workouts */
+const UA=navigator.userAgent,IPH=IOS||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA),INAPP=/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|Line\//i.test(UA)||IPH&&!/Safari\//.test(UA),CANINST=!INSTALLED&&(IPH||DROID);
+let gateSkip=false,instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('#inst-go');if(b)b.hidden=false});
+const gated=()=>CANINST&&!gateSkip&&!lists.workouts.size&&!S.act;
+const IC={share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10H5v11h14V10h-2"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',dots:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg>',tick:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>'};
+const step=(b,s,i)=>`<li><span><b>${b}</b>${s?`<small>${s}</small>`:''}</span>${i}</li>`;
+const howTo=()=>{const icon='<img src="icon-192.png" alt="">',last=step('Open Plated Up from your home screen','Always use this icon to log workouts.',icon);
+  if(INAPP)return`<ol class="how">${step('Copy the link','<button type="button" data-a="copylink" style="margin-top:6px;background:var(--bg)">Copy link</button>',IC.share)}${step(IPH?'Open Safari and paste it':'Open Chrome and paste it','This page is open inside another app, which cannot install it.',IC.plus)}${step('Follow the steps you see there','',IC.tick)}</ol>`;
+  return IPH?`<ol class="how">${step('Tap the Share button','Do not see it? Tap the three dots (\u2022\u2022\u2022) by the address first.',IC.share)}${step('Tap Add to Home Screen','Scroll down the list to find it. You may need to tap More first.',IC.plus)}${step('Tap Add','It is in the top corner.',IC.tick)}${last}</ol>`
+    :`<button class="pri" id="inst-go" data-a="instgo" style="width:100%;margin-bottom:12px" ${instEv?'':'hidden'}>Install Plated Up</button><ol class="how">${step('Tap the three dots','They are at the top right of Chrome.',IC.dots)}${step('Tap Add to Home screen','It may say Install app.',IC.plus)}${step('Tap Install or Add','',IC.tick)}${last}</ol>`};
+const gatePage=()=>`<div class="w"><section><div class="gatehd"><img src="icon-192.png" alt=""><div><h1>Install Plated Up first</h1><p style="margin-top:6px">It is free and takes about 20 seconds.</p></div></div>${howTo()}<p style="margin:18px 0 10px">Do this before logging anything. Workouts logged in the browser stay in the browser and will not show up in the app.</p><button class="ghost" data-a="gateskip" style="width:100%;text-decoration:underline;font-weight:400">Just look around in the browser</button></section></div>`;
+const appNote=()=>{if(CANINST)return say('');
   const n=lists.workouts.size-(LS.get('pu-backup')?.n||0);say(n>=10?`${n} workouts are only on this phone. Tap Settings, then Save a backup.`:'')};
 async function connect(){
   const cl=window.claude;if(!cl?.use){loaded=true;navigator.storage?.persist?.().catch(()=>{});appNote();render();return}
@@ -688,6 +703,7 @@ const live=()=>{const w=W();let n=0,x=0,v=0;w.items.forEach(it=>{const e=ex(it.x
 
 function render(){const y=scrollY,t=tier(C.lv.L);S.stale=false;document.body.style.setProperty('--c',t.c);document.body.style.setProperty('--on',t.on);document.body.style.setProperty('--hb',heroBg(t));
   $('#nav').innerHTML=TABS.map(([id,n,p])=>`<button data-a="tab" data-v="${id}" ${(S.tab===id||S.tab==='lift'&&id==='lifts'||S.tab==='routine'&&id==='home'||S.tab==='friend'&&id==='friends')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}${id==='friends'?'<i id="fdot" hidden><span hidden>New</span></i>':''}</button>`).join('');
+  const gt=gated();document.body.classList.toggle('gate',gt);$('#inst').hidden=!CANINST||gt;if(gt){$('#main').innerHTML=gatePage();return}
   if(!loaded&&!lists.workouts.size&&!S.act)return;
   $('#main').innerHTML=V[S.tab]();if(S.tab==='lift')chart();mini();tick();if(F.on&&(S.tab==='friends'||S.tab==='friend'))fSeen();else fDot();document.querySelectorAll('#main .chips').forEach(c=>{const b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-60});scrollTo(0,y)}
 const busy=()=>$('#dlg').open||$('#main').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -860,11 +876,14 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-28.12';let upT=0;
+const BUILD='2026-12-28.13';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
 update(){location.reload()},
+howto(){sheet(`<div class="stack"><h2>Install Plated Up</h2>${howTo()}</div>`)},gateskip(){gateSkip=true;render();scrollTo(0,0)},
+async instgo(){if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;const b=$('#inst-go');if(b)b.hidden=true},
+async copylink(){try{await navigator.clipboard.writeText('https://plated-up.github.io/');toast('Link copied')}catch{toast('Type plated-up.github.io into your browser')}},
 share:v=>shareSheet(v),
 tmgo(){const t=tmOf(S.act);if(!t.r){t.r=Date.now();t.b=t.b||t.r;saveAct()}close();render()},
 tmpause(){hold();render()},
@@ -884,7 +903,7 @@ friend(v){S.fr=v;go('friend')},
 async fracc(v){if(await fTry(()=>fs('PATCH',fLink(v)+'?updateMask.fieldPaths=ok',{fields:{ok:{booleanValue:true}}}))){F.rq=F.rq.filter(r=>r.id!==v);await fSync();render();toast('You are connected')}},
 async frdel(v){if(await fTry(()=>fs('DELETE',fLink(v)))){F.rq=F.rq.filter(r=>r.id!==v);F.out=F.out.filter(o=>o!==v);delete F.fr[v];delete F.codes[v];saveF();close();if(S.tab==='friend')go('friends');else render();fSoon()}},
 frask(v){sheet(`<div class="stack"><h2>Remove ${esc(F.fr[v]?.n)}?</h2><p>You will stop seeing each other's workouts. You can add each other again with a code.</p><button class="pri" data-a="frdel" data-v="${esc(v)}">Remove friend</button><button class="ghost" data-a="close">Go back</button></div>`)},
-async frsend(){const m=`Add me on Plated Up. My code is ${fCode()}`,url='https://plated-up.github.io/';if(navigator.share)try{await navigator.share({text:m,url})}catch(e){if(e.name!=='AbortError')A.frcopy()}else A.frcopy()},
+async frsend(){const m=`Add me on Plated Up. Open the link on your phone and follow the install steps first. Then open the app, go to Friends and enter my code: ${fCode()}`,url='https://plated-up.github.io/';if(navigator.share)try{await navigator.share({text:m,url})}catch(e){if(e.name!=='AbortError')A.frcopy()}else A.frcopy()},
 async frcopy(){try{await navigator.clipboard.writeText(fCode());toast('Code copied')}catch{toast('Copying is blocked. Your code is '+fCode())}},
 froff(){ask('Stop sharing?','This deletes your summary and code from the internet and disconnects your friends. Workouts on this phone are not touched.','Stop sharing','dofroff')},
 async dofroff(){const b=$('#dlg .pri');if(b)b.disabled=true;if(await fTry(async()=>{const q=await fs('POST',':runQuery',{structuredQuery:{from:[{collectionId:'links'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:fStr(F.uid)}}}});for(const x of q)if(x.document)await fs('DELETE','/links/'+x.document.name.split('/').pop());await fs('DELETE','/users/'+F.uid);if(F.code)await fs('DELETE','/codes/'+F.code);await fPost(FB.a+'delete?key='+FB.k,{idToken:await fAuth()})})){clearTimeout(fTimer);F={on:0,name:F.name};fTok='';saveF();close();render();toast('Sharing is off and your summary is deleted')}else if(b)b.disabled=false},
