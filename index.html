@@ -19,6 +19,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1b);--ink:light-dark(#19191b,#f4f3f1);--mute:light-dark(#5f5f64,#aaa9a7);--panel:light-dark(#f1f1f0,#262627);--line:light-dark(#dcdcda,#3a3a3c);--track:light-dark(#dededc,#414143);--ok:light-dark(#0f7d4e,#3fbf85);--c:#5b6068;--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* installed on iPhone, a page shorter than the screen makes iOS end it a status bar too early, which lifts the bottom bar: keep every page taller than that */
+html{min-height:calc(100% + env(safe-area-inset-top,0px))}@media(display-mode:standalone){html{min-height:calc(max(100%,100vh) + env(safe-area-inset-top,0px))}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.big,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:44px}h2{font-size:28px}h3{font-size:21px}p{margin:0}
@@ -912,7 +914,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-29.1';let upT=0;
+const BUILD='2026-12-29.2';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 const A={
