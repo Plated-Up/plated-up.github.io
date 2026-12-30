@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Plated Up">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="icon" href="icon-192.png">
 <link crossorigin href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -1006,7 +1006,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-30.1';let upT=0;
+const BUILD='2026-12-30.2';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 /* leaving a past workout or a routine with unsaved changes asks first */
