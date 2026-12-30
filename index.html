@@ -42,6 +42,7 @@ section{padding-block:26px 4px}section>.row:first-child,section>h2{margin-bottom
 @media(max-width:759px){.hero .w{grid-template-columns:minmax(0,1fr) 43vw;min-height:0}.hero h1{font-size:clamp(32px,10vw,60px);overflow-wrap:break-word}.hero .pl{width:100%}}
 .hero .bar{background:color-mix(in srgb,var(--on) 25%,transparent);margin:12px 0 6px}.hero .bar i{background:var(--on)}
 .hero .go{background:var(--on);color:var(--c);filter:none;margin-top:16px;font-size:18px;min-height:52px;padding-inline:24px}
+.stk{position:relative;isolation:isolate;overflow:hidden;width:max-content;max-width:100%;margin-top:12px;padding:2.5px;border-radius:99px}.stk:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:240px;height:240px;margin:-120px;background:conic-gradient(#ff2d55,#ff9500,#ffe600,#28e070,#17c3ff,#6a5cff,#e23bff,#ff2d55);animation:stk 3.5s linear infinite}@keyframes stk{to{transform:rotate(360deg)}}.stk span{display:flex;align-items:center;gap:6px;padding:5px 13px 5px 9px;border-radius:99px;background:#161618;color:#fff;font:700 19px/1.1 var(--hf);white-space:nowrap}.stk svg{width:17px;height:19px;flex:none}
 .hero .go.dk{color:#fff}@media(max-width:759px){.hero .go{padding-inline:14px;font-size:17px;white-space:nowrap}}@media(max-width:359px){.hero .go{padding-inline:9px;font-size:15px}}
 .top{background:var(--hb,var(--c));color:var(--on);position:sticky;top:0;z-index:4;padding-top:env(safe-area-inset-top,0px)}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}button,.btn,nav{-webkit-user-select:none;user-select:none;touch-action:manipulation}.top .w{display:flex;align-items:center;justify-content:space-between;padding-block:8px}
 .top b{font:700 22px var(--hf)}.top button{background:none;color:inherit;padding:8px}
@@ -273,6 +274,8 @@ const hands=e=>'wc'.includes(e.k)&&equip(e)==='Dumbbell'&&!ONEDB.test(e.n)?2:1;
 const setXp=(e,s,u)=>{const r=num(s.r),w=toLb(num(s.w),u)*hands(e);let x=e.k==='w'?10*r*(.25+.75*w/e.ref):e.k==='b'?r*e.ref*(1+w/100):e.k==='a'?r*e.ref*Math.max(.2,1-w/200):e.k==='c'?2*r*(.25+.75*w/e.ref):r*e.ref;return Math.round(s.t==='W'?x/2:x)};
 const score=(e,s,u)=>{if(s.t==='W')return 0;const r=num(s.r),w=toLb(num(s.w),u);return e.k==='w'?(r?w*(r>1?1+Math.min(r,12)/30:1):0):e.k==='b'?r*(1+w/100):e.k==='a'?r*Math.max(.2,1-w/200):e.k==='c'?r*(.25+.75*w/e.ref):r};
 const setText=(e,s,u,to=u)=>{const w=conv(num(s.w),u,to);return e.k==='w'?`${nf(w,2)} ${to} × ${nf(num(s.r))}`:e.k==='b'?(w?`+${nf(w,2)} ${to} × `:'')+nf(num(s.r))+(w?'':' reps'):e.k==='a'?(w?nf(w,2)+' '+to+' help '+String.fromCharCode(215)+' ':'')+nf(num(s.r))+(w?'':' reps'):e.k==='c'?nf(w,2)+' '+to+', '+nf(num(s.r))+' sec':e.k==='s'?nf(num(s.r))+' sec':nf(num(s.r),1)+' min'};
+// days trained in a row, with one rest day allowed between workouts; two days off in a row ends it
+const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},dayStreak=(ts,now)=>{const d=[...new Set(ts.map(dayNo))].sort((a,b)=>b-a);if(!d.length||dayNo(now)-d[0]>2)return 0;let n=1;while(n<d.length&&d[n-1]-d[n]<=2)n++;return n};
 function compute(){
   const E={},W={},G={},T={n:0,v:0,r:0,p:0,s:0,e:0,l:0,xp:0},weeks=new Set;
   for(const[id,w]of[...lists.workouts].sort((a,b)=>a[1].start-b[1].start)){
@@ -760,7 +763,7 @@ const W=()=>S.edit||S.act;
 const V={
 home(){const l=C.lv,t=tier(l.L),wk=week(Date.now()),ws=[...lists.workouts].filter(([,w])=>week(w.start)===wk),top=Object.entries(C.E).sort((a,b)=>b[1].xp-a[1].xp).slice(0,6),goal=pref('goal',3);
   const nx=[...TITLES.map(x=>[x[0],'the title “'+x[1]+'”']),...FINISH.map(x=>[x[2],'the '+x[1].toLowerCase()+' plate finish'])].filter(x=>x[0]>l.L).sort((a,b)=>a[0]-b[0])[0];
-  return`<div class="hero"><div class="w"><div><p>${esc(t.n)}, ${esc(title())}</p><h1>Level ${l.L}</h1><div class="bar"><i style="width:${l.p}%"></i></div><p>${nf(l.of-l.in)} XP to level ${l.L+1}</p><button class="go ${t.on==='#fff'?'':'dk'}" data-a="${S.act?'tab':'start'}" data-v="workout">${S.act?'Resume workout':'Start workout'}</button></div><div class="pl">${plate(l.L,{big:1,p:l.p})}</div></div></div>
+  return`<div class="hero"><div class="w"><div><p>${esc(t.n)}, ${esc(title())}</p><h1>Level ${l.L}</h1><div class="bar"><i style="width:${l.p}%"></i></div><p>${nf(l.of-l.in)} XP to level ${l.L+1}</p>${(n=>n>1?`<div class="stk"><span><svg viewBox="0 0 48 54" aria-hidden="true"><path d="M25 1c3 9 15 15 17 29 1.500 12-7 23-18 23S5 44 6 31c.7-7 5-11 7-17 3 2 5 5 5 9 5-5 8-13 7-22Z" fill="#fff"/></svg>${n} day streak</span></div>`:'')(dayStreak([...lists.workouts.values()].map(w=>w.start),Date.now()))}<button class="go ${t.on==='#fff'?'':'dk'}" data-a="${S.act?'tab':'start'}" data-v="workout">${S.act?'Resume workout':'Start workout'}</button></div><div class="pl">${plate(l.L,{big:1,p:l.p})}</div></div></div>
   <div class="w"><section><h2>${C.T.n?'This week':'Your first workout starts the climb'}</h2>${C.T.n?`<div class="stats"><div><div class="num">${ws.length} of ${goal}</div>workouts</div><div><div class="num">${pl(C.T.streak,'week')}</div>training streak</div><div><div class="num">${vol(ws.reduce((a,[i])=>a+C.W[i].v,0))}</div>lifted</div><div><div class="num">${nf(ws.reduce((a,[i])=>a+C.W[i].xp,0))} XP</div>earned</div></div>`:'<p>Log a set and that exercise earns XP. More reps and more weight earn more. Pick a routine below or start empty.</p>'}${nx?`<p style="margin-top:14px" class="mute">Level ${nx[0]} unlocks ${esc(nx[1])}.</p>`:''}</section>
   <section><div class="row sp"><h2>Routines</h2><button data-a="newrt">New routine</button></div><div class="grid">${rtCards()}</div></section>
   ${top.length?`<section><h2>Highest lifts</h2><div class="cols">${top.map(([id])=>liftRow(ex(id))).join('')}</div></section>`:''}
@@ -1006,7 +1009,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-30.2';let upT=0;
+const BUILD='2026-12-30.3';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 /* leaving a past workout or a routine with unsaved changes asks first */
