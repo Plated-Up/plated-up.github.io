@@ -65,6 +65,7 @@ nav button{position:relative}#fdot{position:absolute;top:7px;left:calc(50% + 11p
 .set.done{background:linear-gradient(color-mix(in srgb,var(--c) 60%,transparent) 0 0),var(--hb,var(--c));color:var(--on);border-radius:12px;margin:4px -6px;padding:4px 6px}.set.done input,.set.done button{background:color-mix(in srgb,var(--on) 15%,transparent);border-color:transparent;color:inherit}.set.done .pv,.set.done .gain{color:inherit}.set.done .ck{background:var(--on);color:var(--c)}
 .set:not(.hd){position:relative}.set,.set input,.set button{touch-action:pan-y}.set .rm{position:absolute;left:calc(100% + 6px);width:100%;inset-block:2px;display:flex;align-items:center;padding-left:16px;border-radius:12px;background:#8d1c30;color:#fff;font-weight:600}.set .rm.go{background:#d3193c}
 .set .ck svg{width:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.set:not(.done) .ck{background:none;border:2px solid var(--mute)}.set:not(.done) .ck svg{opacity:.2}
 .set .pv{font-size:14px;color:var(--mute);line-height:1.2}.gain{font-weight:600;color:var(--ink)}
 .chips{scrollbar-width:thin;display:flex;gap:8px;overflow-x:auto;padding:4px}.chips button{flex:none;padding-inline:14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.pick button{padding:14px 10px;text-align:center;line-height:1.25;height:auto}.pick .on{outline:3px solid var(--ink)}.pick svg{width:84px;margin:0 auto 8px}.pick small{display:block;font-weight:400}
@@ -82,7 +83,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 body.gate nav,body.gate #b-set,body.gate #note,body.gate #mini{display:none!important}
 .how{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:14px}.how li:before{content:counter(n);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#2ee6a0;color:#08150f;font:700 26px "Barlow Condensed",sans-serif}.how b{display:block;font-size:19px;line-height:1.25}.how small{display:block;color:var(--mute);margin-top:2px}.how svg,.how img{width:48px;height:48px;border-radius:12px}.how svg{background:#0a7cff;color:#fff;padding:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gatehd{display:flex;gap:16px;align-items:center;margin-bottom:18px}.gatehd img{width:84px;height:84px;border-radius:20px;flex:none}.gatehd h1{font-size:38px}
-#upd{background:var(--panel)}#upd .w{padding-block:9px}#note{background:var(--panel);font-size:15px}#note .w{padding-block:9px}
+#upd{background:var(--panel)}#upd .w{padding-block:9px}#note{background:var(--panel);font-size:15px}#note .w{padding-block:9px}#note.bk .w{display:flex;align-items:center;gap:8px}#note.bk span{flex:1;line-height:1.3}#note.bk button{flex:none;padding-inline:14px}#note.bk .ghost{padding-inline:8px}body:not([data-tab=home]) #note.bk{display:none}
 [hidden]{display:none!important}
 .clk{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.clk .num{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}.clk small{display:block;color:var(--mute)}.clk button{display:flex;align-items:center;gap:7px;padding-inline:14px}
 .gl{width:18px;height:18px;flex:none;fill:currentColor}
@@ -227,7 +228,7 @@ async function flush(){if(flushing||!db||!me)return;flushing=true;
   catch(e){say(e?.code==='quota_exceeded'?'Not synced: storage is full. Your changes are kept on this device.':'Not synced yet. Your changes are safe on this device and will be sent when you’re back online.');setTimeout(flush,15e3)}
   flushing=false}
 addEventListener('online',flush);
-const say=t=>{note=t;$('#note').hidden=!t;$('#note div').textContent=t};
+const say=t=>{note=t;$('#note').classList.remove('bk');$('#note').hidden=!t;$('#note div').textContent=t};
 const INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad/.test(navigator.userAgent);
 /* phone browsers get the install steps before the app, because the browser and the installed app keep separate workouts */
 const UA=navigator.userAgent,IPH=IOS||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,DROID=/Android/.test(UA),INAPP=/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|Line\//i.test(UA)||IPH&&!/Safari\//.test(UA),CANINST=!INSTALLED&&(IPH||DROID);
@@ -241,7 +242,9 @@ const howTo=()=>{const icon='<img src="icon-192.png" alt="">',last=step('Open Pl
     :`<button class="pri" id="inst-go" data-a="instgo" style="width:100%;margin-bottom:12px" ${instEv?'':'hidden'}>Install Plated Up</button><ol class="how">${step('Tap the three dots','They are at the top right of Chrome.',IC.dots)}${step('Tap Add to Home screen','It may say Install app.',IC.plus)}${step('Tap Install or Add','',IC.tick)}${last}</ol>`};
 const gatePage=()=>`<div class="w"><section><div class="gatehd"><img src="icon-192.png" alt=""><div><h1>Install Plated Up first</h1><p style="margin-top:6px">It is free and takes about 20 seconds.</p></div></div>${howTo()}<p style="margin:18px 0 10px">Do this before logging anything. Workouts logged in the browser stay in the browser and will not show up in the app.</p><button class="ghost" data-a="gateskip" style="width:100%;text-decoration:underline;font-weight:400">Just look around in the browser</button></section></div>`;
 const appNote=()=>{if(CANINST)return say('');
-  const n=lists.workouts.size-(LS.get('pu-backup')?.n||0);say(n>=10?`${n} workouts are only on this phone. Tap Settings, then Save a backup.`:'')};
+  const n=lists.workouts.size-(LS.get('pu-backup')?.n||0);// "Later" keeps it quiet until seven more workouts are logged
+  if(n<7||lists.workouts.size-(LS.get('pu-later')??-7)<7)return say('');
+  say('backup');$('#note').classList.add('bk');$('#note div').innerHTML=`<span>${n} workouts not backed up</span><button class="ink" data-a="backup">Back up</button><button class="ghost" data-a="bklater">Later</button>`};
 async function connect(){
   const cl=window.claude;if(!cl?.use){loaded=true;navigator.storage?.persist?.().catch(()=>{});appNote();render();return}
   const slow=setTimeout(()=>{if(!loaded){loaded=true;say('Still connecting to your saved workouts. You can log now; it will sync.');render()}},1e4);
@@ -797,7 +800,7 @@ const last=(x,not)=>C.E[x]?.log.filter(l=>l.id!==not).pop();
 const isPr=(e,s,w)=>{if(S.edit)return false;const b=C.E[e.id]?.best;return b&&score(e,s,w.u)>b*1.0001};
 const live=()=>{const w=W();let n=0,x=0,v=0;w.items.forEach(it=>{const e=ex(it.x);it.sets.forEach(s=>{if(s.ok){n++;x+=setXp(e,s,w.u);if(e.k==='w'||e.k==='b')v+=toLb(num(s.w),w.u)*num(s.r)*hands(e)}})});return`<b>+${nf(x)} XP</b> from ${pl(n,'set')}, ${vol(v)} lifted`};
 
-function render(){const y=scrollY,t=tier(C.lv.L);S.stale=false;document.body.style.setProperty('--c',t.c);document.body.style.setProperty('--on',t.on);document.body.style.setProperty('--hb',heroBg(t));
+function render(){const y=scrollY,t=tier(C.lv.L);S.stale=false;document.body.dataset.tab=S.tab;document.body.style.setProperty('--c',t.c);document.body.style.setProperty('--on',t.on);document.body.style.setProperty('--hb',heroBg(t));
   $('#nav').innerHTML=TABS.map(([id,n,p])=>`<button data-a="tab" data-v="${id}" ${(S.tab===id||S.tab==='lift'&&id==='lifts'||S.tab==='routine'&&id==='home'||S.tab==='friend'&&id==='friends')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}${id==='friends'?'<i id="fdot" hidden><span hidden>New</span></i>':''}</button>`).join('');
   const gt=gated();document.body.classList.toggle('gate',gt);$('#inst').hidden=!CANINST||gt;if(gt){$('#main').innerHTML=gatePage();return}
   if(!loaded&&!lists.workouts.size&&!S.act)return;
@@ -997,11 +1000,17 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-29.5';let upT=0;
+const BUILD='2026-12-29.6';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
+/* leaving a past workout or a routine with unsaved changes asks first */
+const dirty=()=>S.tab==='workout'&&S.edit?JSON.stringify(S.edit)!==S.was:S.tab==='routine'&&S.rt?JSON.stringify(S.rt)!==S.was:false;
+const leave=f=>{const drop=()=>{if(S.tab==='workout')S.edit=null;if(S.tab==='routine')S.rt=null;f()};if(!dirty())return drop();S.next=f;
+  sheet(`<div class="stack"><h2>Save your changes?</h2><p>You changed this ${S.edit?'workout':'routine'} but have not saved it.</p><button class="pri" data-a="lvsave">Save changes</button><button class="bad" data-a="lvdrop">Leave without saving</button><button class="ghost" data-a="close">Keep editing</button></div>`)};
 const A={
-update(){location.reload()},
+lvsave(){const f=S.next,rt=S.tab==='routine';close();rt?A.rtsave():A.finish();if(!(rt?S.rt:S.edit))f()},lvdrop(){const f=S.next;close();S.edit=S.rt=null;f()},
+bklater(){LS.set('pu-later',lists.workouts.size);appNote()},
+update(){leave(()=>location.reload())},
 howto(){sheet(`<div class="stack"><h2>Install Plated Up</h2>${howTo()}</div>`)},gateskip(){gateSkip=true;render();scrollTo(0,0)},
 async instgo(){if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;const b=$('#inst-go');if(b)b.hidden=true},
 async copylink(){try{await navigator.clipboard.writeText('https://plated-up.github.io/');toast('Link copied')}catch{toast('Type plated-up.github.io into your browser')}},
@@ -1028,13 +1037,13 @@ async frsend(){const m=`Add me on Plated Up. Open the link on your phone and fol
 async frcopy(){try{await navigator.clipboard.writeText(fCode());toast('Code copied')}catch{toast('Copying is blocked. Your code is '+fCode())}},
 froff(){ask('Stop sharing?','This deletes your summary and code from the internet and disconnects your friends. Workouts on this phone are not touched.','Stop sharing','dofroff')},
 async dofroff(){const b=$('#dlg .pri');if(b)b.disabled=true;if(await fTry(async()=>{const q=await fs('POST',':runQuery',{structuredQuery:{from:[{collectionId:'links'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:fStr(F.uid)}}}});for(const x of q)if(x.document)await fs('DELETE','/links/'+x.document.name.split('/').pop());await fs('DELETE','/users/'+F.uid);if(F.code)await fs('DELETE','/codes/'+F.code);await fPost(FB.a+'delete?key='+FB.k,{idToken:await fAuth()})})){clearTimeout(fTimer);F={on:0,name:F.name};fTok='';saveF();close();render();toast('Sharing is off and your summary is deleted')}else if(b)b.disabled=false},
-tab:v=>{close();if(v!=='workout'&&S.edit&&S.tab==='workout')S.edit=null;go(v)},lift:v=>{S.lift=v;go('lift')},close,resume(){close();S.edit=null;go('workout')},
+tab:v=>{close();if(v==='workout'&&S.tab==='workout')return go(v);leave(()=>go(v))},lift:v=>{S.lift=v;go('lift')},close,resume(){close();leave(()=>{S.edit=null;go('workout')})},
 start(){begin('',[])},startrt(v){const r=rtOf(v);begin(r.n,r.items.map(i=>blank(i.x,i.sets)))},
 repeat(v){const w=lists.workouts.get(v);begin(w.n,w.items.map(i=>blank(i.x,i.sets.length,i.sets.map(s=>s.t))))},
-editw(v){const w=clone(lists.workouts.get(v));w.items.forEach(i=>i.sets.forEach(s=>s.ok=true));S.edit={...w,id:v};go('workout')},
+editw(v){const w=clone(lists.workouts.get(v));w.items.forEach(i=>i.sets.forEach(s=>s.ok=true));S.edit={...w,id:v};S.was=JSON.stringify(S.edit);go('workout')},
 delw:v=>undoable('workouts',v,'Workout deleted. Its XP is gone too.'),delrt:v=>undoable('routines',v,isSt(v)?'Back to the original routine':'Routine deleted'),
-newrt(){S.rq=S.rg=S.re='';S.rt={n:'',items:[]};go('routine')},editrt(v){S.rq=S.rg=S.re='';S.rt=clone(rtOf(v));go('routine')},
-rtn(v){const[i,d]=v.split('.').map(Number),x=S.rt.items[i];x.sets=Math.max(1,Math.min(20,x.sets+d));render()},rtup(v){const a=S.rt.items;a.splice(v-1,0,a.splice(v,1)[0]);render()},rtdel(v){S.rt.items.splice(v,1);render()},rtcancel(){S.rt=null;go('home')},
+newrt(){S.rq=S.rg=S.re='';S.rt={n:'',items:[]};S.was=JSON.stringify(S.rt);go('routine')},editrt(v){S.rq=S.rg=S.re='';S.rt=clone(rtOf(v));S.was=JSON.stringify(S.rt);go('routine')},
+rtn(v){const[i,d]=v.split('.').map(Number),x=S.rt.items[i];x.sets=Math.max(1,Math.min(20,x.sets+d));render()},rtup(v){const a=S.rt.items;a.splice(v-1,0,a.splice(v,1)[0]);render()},rtdel(v){S.rt.items.splice(v,1);render()},rtcancel(){leave(()=>go('home'))},
 rtsave(){const r=S.rt;if(!r.n.trim())return toast('Give the routine a name'),$('#rt-name').focus();if(!r.items.length)return toast('Add at least one exercise');put('routines',r.id||uid('r'),{n:r.n.trim(),items:r.items});S.rt=null;go('home');toast('Routine saved')},
 more(){S.shown+=30;render()},morelifts(){relist(1)},grp(v,b){S.grp=v;press(b);relist()},eqf(v,b){S.eq=v;press(b);relist()},reqf(v,b){S.re=v;press(b);$("#rres").innerHTML=rtFind()},
 swapex(v){A.addex();S.swap=+v;picker()},addex(){S.swap=null;S.q='';S.grp='';S.eq='';S.lim=40;picker()},newex(){exForm()},editex:v=>exForm(ex(v)),hideex(v){const e=clone(lists.exercises.get(v));e.hidden=!e.hidden;put('exercises',v,e);render()},
@@ -1049,12 +1058,12 @@ exmenu(v){sheet(`<div class="stack"><h2>${esc(ex(W().items[v].x).n)}</h2><button
 mv(v){const[i,d]=v.split('.').map(Number),a=W().items;a.splice(i+d,0,a.splice(i,1)[0]);saveAct();close();render()},
 delex(v){const a=W().items,x=a.splice(v,1)[0],w=W();saveAct();close();render();toast('Exercise removed',()=>{if(W()===w){w.items.splice(v,0,x);saveAct();render()}})},
 finish(){const all=W().items.flatMap(i=>i.sets),ok=all.filter(s=>s.ok).length,left=all.length-ok;if(!ok)return toast('Check off at least one set first');left?ask(`${pl(left,'set')} not checked off`,'Only checked sets are saved and earn XP.',S.edit?'Save anyway':'Finish anyway','dofinish'):finish()},dofinish:finish,
-discard(){S.edit?(S.edit=null,go('history')):ask('Discard this workout?','The sets you logged in it will be lost.','Discard workout','dodiscard')},dodiscard(){close();S.act=null;saveAct();go('home')},
+discard(){S.edit?leave(()=>go('history')):ask('Discard this workout?','The sets you logged in it will be lost.','Discard workout','dodiscard')},dodiscard(){close();S.act=null;saveAct();go('home')},
 btog(v,b){S.bo.has(v)?S.bo.delete(v):S.bo.add(v);render();[...document.querySelectorAll('[data-a=btog]')].find(x=>x.dataset.v===v)?.focus({preventScroll:true})},
-bopen(v){const b=ALLB.find(q=>q.n===v);clearTimeout(bnT);$('#bdg')?.remove();S.bo=new Set([b.p,b.x].filter(Boolean));A.tab('rewards');(b.x&&document.getElementById('bx-'+b.x)||$('#bp-'+BPARTS.indexOf(b.p))).scrollIntoView({block:'start'})},
+bopen(v){const b=ALLB.find(q=>q.n===v);clearTimeout(bnT);$('#bdg')?.remove();S.bo=new Set([b.p,b.x].filter(Boolean));A.tab('rewards');if(S.tab!=='rewards')return;(b.x&&document.getElementById('bx-'+b.x)||$('#bp-'+BPARTS.indexOf(b.p))).scrollIntoView({block:'start'})},
 'finish-set'(v){put('prefs','finish',{v});render()},'title-set'(v){put('prefs','title',{v});render()},
 settings(){sheet(`<div class="stack"><h2>Settings</h2><label>Weight unit<select id="p-unit"><option value="lb">Pounds (lb)</option><option value="kg" ${unit()==='kg'?'selected':''}>Kilograms (kg)</option></select></label><label>Weekly workout goal<select id="p-goal">${[1,2,3,4,5,6,7].map(v=>`<option ${pref('goal',3)===v?'selected':''}>${v}</option>`).join('')}</select></label><h3>Backup</h3><p>Your full history is only on this phone. Save a backup to Files or iCloud Drive now and then, so a lost or new phone does not mean starting over.</p><p class="mute" id="bk-last">${LS.get("pu-backup")?"Last backup: "+day(LS.get("pu-backup").t):"No backup yet"}</p><div class="row" style="gap:8px"><button class="g" data-a="backup">Save a backup</button><label class="btn g">Restore<input type="file" id="bk-file" accept=".json,application/json"></label></div><p class="mute">Version ${BUILD}</p><h3>How XP works</h3><p>Every checked set earns XP from its reps and weight. Each exercise has a reference weight, such as 135 lb for bench press, where 10 reps earns 100 XP. Double the weight earns 175 XP. For dumbbells, log the weight of one; both are counted.</p><p>XP goes to that exercise and to your overall level. Beating a record adds 50 XP; warm-ups earn half. Each level needs a little more than the last, and there is no top level.</p><button class="pri" data-a="close">Done</button></div>`)}};
-A.savert=v=>{const w=lists.workouts.get(v);S.rt={n:w.n,items:w.items.map(i=>({x:i.x,sets:i.sets.length}))};go('routine')};
+A.savert=v=>{const w=lists.workouts.get(v);S.rt={n:w.n,items:w.items.map(i=>({x:i.x,sets:i.sets.length}))};S.was='';go('routine')};
 const swapTo=x=>{const i=S.swap,rt=S.tab==='routine',L=rt?S.rt.items:W().items,old=L[i],w=S.edit||S.act;S.swap=null;const nb=rt?null:blank(x,old.sets.length);L[i]=rt?{...old,x}:ex(old.x).k===ex(x).k?{...old,x,sets:old.sets.map((s,j)=>s.ok||!s.pre&&(s.w!==''||s.r!=='')?s:{...nb.sets[j],t:s.t})}:nb;if(!rt)saveAct();close();render();toast('Swapped for '+ex(x).n,()=>{if((rt?S.rt?.items:(S.edit||S.act)===w&&w.items)===L){L[i]=old;if(!rt)saveAct();render()}})};
 const add=x=>{if(S.swap!=null)return swapTo(x);if(S.tab==='routine')S.rt.items.push({x,sets:3});else{const p=last(x,W().id);W().items.push(blank(x,p?.sets.length||3));saveAct()}close();render();const n=document.querySelectorAll('.ex');n[n.length-1]?.scrollIntoView({block:'center'})};
 /* swipe a set from right to left to remove it; a short swipe springs back */
