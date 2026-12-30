@@ -1009,7 +1009,7 @@ const rtOf=id=>lists.routines.has(id)?{...lists.routines.get(id),id}:STARTERS.fi
 const press=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 const relist=all=>{S.lim=all?1e3:40;if($('#dlg').open)$('#pres').innerHTML=pickList();else{const x=document.createElement('div');x.innerHTML=V.lifts();$('#res').replaceWith(x.querySelector('#res'))}};
 // change BUILD with every release: open apps compare it with the live page and offer the update
-const BUILD='2026-12-30.3';let upT=0;
+const BUILD='2026-12-30.4';let upT=0;
 async function upCheck(){if(Date.now()-upT<6e4)return;upT=Date.now();try{const r=await fetch('./index.html?build='+upT,{cache:'no-store'}),m=r.ok&&(await r.text()).match(/const BUILD='([\d.-]+)'/);if(m&&m[1]!==BUILD)$('#upd').hidden=false}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upCheck()});setTimeout(upCheck,4e3);
 /* leaving a past workout or a routine with unsaved changes asks first */
@@ -1089,7 +1089,7 @@ document.addEventListener('pointerup',e=>end(e));document.addEventListener('poin
 document.addEventListener('click',e=>{if(Date.now()-ate<350&&e.target.closest?.('.set')){e.preventDefault();e.stopPropagation()}},true)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{const t=e.target,id=t.id;
-  if(t.dataset.s){const[i,j,k]=t.dataset.s.split('.');const s=W().items[i].sets[j];s[k]=t.value;delete s.pre;if(s.ok&&k==='r'&&!num(t.value))s.ok=false;saveAct();$('#live').innerHTML=live();const g=t.parentNode.querySelector('.gain');if(g)g.textContent=`+${nf(setXp(ex(W().items[i].x),s,W().u))} XP`}
+  if(t.dataset.s){const[i,j,k]=t.dataset.s.split('.');const s=W().items[i].sets[j];s[k]=t.value;delete s.pre;if(t.value)s['h'+k]=1;else delete s['h'+k];follow(t).forEach(m=>{const n=W().items[i].sets[m];if(!n)return;n[k]=t.value;const b=$(`#s-${i}-${m}-${k}`);if(b)b.value=t.value});if(s.ok&&k==='r'&&!num(t.value))s.ok=false;saveAct();$('#live').innerHTML=live();const g=t.parentNode.querySelector('.gain');if(g)g.textContent=`+${nf(setXp(ex(W().items[i].x),s,W().u))} XP`}
   else if(id==='w-name'){W().n=t.value;saveAct()}else if(id==='w-note'){W().note=t.value;saveAct()}
   else if(id==='w-date'){const d=new Date(t.value).getTime();if(d){const w=W();w.end+=d-w.start;w.start=d}}
   else if(id==='rt-name')S.rt.n=t.value
@@ -1104,7 +1104,10 @@ document.addEventListener('input',e=>{const t=e.target,id=t.id;
   else if(id==='p-unit'){put('prefs','unit',{v:t.value});if(S.act&&S.act.u!==t.value){S.act.items.forEach(i=>i.sets.forEach(s=>{if(s.w!=='')s.w=String(conv(num(s.w),S.act.u,t.value))}));S.act.u=t.value;const ed=S.edit;S.edit=null;saveAct();S.edit=ed}S.stale=true}
   else if(id==='p-theme'){put('prefs','theme',{v:t.value});look()}
   else if(id==='p-goal'){put('prefs',id.slice(2),{v:+t.value});S.stale=true}});
-document.addEventListener('focusin',e=>{if(e.target.dataset?.s)e.target.select()});
+// typing a weight or reps carries down to the later sets that are blank or had the same number. Finished sets, numbers typed by hand (hw, hr),
+// and warm-up or drop sets of another kind are left alone. The list is fixed when the box is tapped, so half-typed numbers can't pull in other sets
+let fol=null;const kind=s=>s.t==='W'||s.t==='D'?s.t:'',follows=el=>{const[i,j,k]=el.dataset.s.split('.'),S0=W().items[i].sets,s=S0[j];return{el,m:s.ok?[]:S0.map((n,m)=>m>+j&&!n.ok&&!n['h'+k]&&kind(n)===kind(s)&&(n[k]===''||String(n[k])===String(s[k]))?m:-1).filter(m=>m>0)}},follow=el=>fol?.el===el?fol.m:[];
+document.addEventListener('focusin',e=>{if(e.target.dataset?.s){fol=follows(e.target);e.target.select()}});
 document.addEventListener('submit',e=>{e.preventDefault();const v=i=>$('#'+i).value;
   if(fForms[e.target.dataset.f])return fForms[e.target.dataset.f]();
   {const old=v('ne-id'),k=v('ne-k'),id=old||uid('x');put('exercises',id,{...(old?clone(lists.exercises.get(old)):{}),n:v('ne-n').trim(),g:v('ne-g'),q:v('ne-q'),k,ref:'wc'.includes(k)?toLb(num(v('ne-r'))||50,unit()):{b:7,a:8,s:1.6,m:10}[k]});
