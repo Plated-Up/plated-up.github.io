@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET') return;
   if (request.url.includes('?build=')) return;
+  if (new URL(request.url).pathname.startsWith('/75-hard/')) return; // a separate app on the same address
   if (request.mode === 'navigate') e.respondWith(page(request));
   else if (FONTS.test(request.url) || request.url.startsWith(self.registration.scope)) e.respondWith(cacheFirst(request));
 });
